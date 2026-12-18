@@ -574,19 +574,22 @@
       }
     }
 
-function populateSearchFilters() {
+function populateSearchFilters(records = tpsRosterCache || []) {
       const dusunSel = document.getElementById('filter-dusun');
       const tpsSel = document.getElementById('filter-tps');
+      const dusuns = [...new Set(records.map(row => String(row.dusun || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'id'));
+      const tpsList = [...new Set(records.map(row => String(row.tps || '').trim()).filter(Boolean))]
+        .sort((a, b) => (Number(a.match(/\\d+/)?.[0] || 0) - Number(b.match(/\\d+/)?.[0] || 0)));
       if (dusunSel) {
         const selected = dusunSel.value;
-        const dusuns = [...new Set(TPS_REKAP_DATA.map(t => t.dusun).filter(Boolean))].sort();
         dusunSel.innerHTML = '<option value="">Semua Dusun</option>' + dusuns.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
         dusunSel.value = dusuns.includes(selected) ? selected : '';
       }
       if (tpsSel) {
         const selected = tpsSel.value;
-        tpsSel.innerHTML = '<option value="">Semua TPS</option>' + TPS_REKAP_DATA.map(t => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)}</option>`).join('');
-        tpsSel.value = TPS_REKAP_DATA.some(t => t.code === selected) ? selected : '';
+        tpsSel.innerHTML = '<option value="">Semua TPS</option>' + tpsList.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        tpsSel.value = tpsList.includes(selected) ? selected : '';
       }
     }
 
@@ -633,6 +636,7 @@ function populateSearchFilters() {
         }
         tpsRosterCache = records;
         populateComplaintDusunOptions(records);
+        populateSearchFilters(records);
         return records;
       })().catch(error => {
         tpsRosterLoading = null;
@@ -1162,6 +1166,12 @@ function populateSearchFilters() {
       renderTpsRekap();
       renderComplaints();
       loadPublicSummary();
+      const dusunFilter = document.getElementById('filter-dusun');
+      if (dusunFilter) dusunFilter.innerHTML = '<option value="">Memuat dusun dari DPT produksi…</option>';
+      loadTpsRoster().then(records => populateSearchFilters(records)).catch(error => {
+        if (dusunFilter) dusunFilter.innerHTML = '<option value="">Gagal memuat dusun produksi</option>';
+        console.error('Gagal memuat filter Cek DPT:', error);
+      });
     });
   </script>
 </body>
