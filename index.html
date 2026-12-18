@@ -491,7 +491,7 @@
       const rawQ = (document.getElementById('search-query')?.value || '').trim(), c = document.getElementById('search-results');
 
       hasSubmittedSearch = true; if (!c) return;
-      if (!rawQ) { c.innerHTML = '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-600 text-center">Masukkan nama atau minimal 8 digit NIK. Filter tanpa kata pencarian tidak membuka daftar pemilih.</div>'; return; }
+      if (!rawQ) { c.innerHTML = '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-600 text-center">Masukkan nama atau minimal 8 digit NIK untuk mencari data pemilih.</div>'; return; }
       const digits = rawQ.replace(/\D/g, ''), isDigits = digits.length === rawQ.replace(/\s/g, '').length;
       if ((isDigits && digits.length < 8) || (!isDigits && rawQ.length < 3)) { c.innerHTML = '<div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800 text-center">Nama minimal 3 karakter atau NIK minimal 8 digit.</div>'; return; }
       c.innerHTML = '<div class="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-xs text-blue-800 text-center">Sedang mencari pada database produksi…</div>';
