@@ -764,7 +764,7 @@ function populateSearchFilters() {
             <div class="min-w-0 flex-1">
               <div class="text-sm font-semibold text-slate-900">${escapeHtml(row.nama || '-')}</div>
               <div class="text-[11px] text-slate-500 mt-1">NIK: ${escapeHtml(row.nik_mask || '-')}</div>
-              <div class="text-[11px] text-slate-500 mt-1">${escapeHtml(row.dusun || '-')} • ${escapeHtml(formatBirth(row.tanggal_lahir))} • RT ${escapeHtml(row.rt || '-')} / RW ${escapeHtml(row.rw || '-')}</div>
+              <div class="text-[11px] text-slate-500 mt-1">${escapeHtml(row.tempat_lahir || row.dusun || '-')} • ${escapeHtml(formatBirth(row.tanggal_lahir))} • RT ${escapeHtml(row.rt || '-')} / RW ${escapeHtml(row.rw || '-')}</div>
               <span class="inline-flex mt-2 rounded-full px-2.5 py-1 text-[10px] font-bold ${row.status_pemilih === 'Terdaftar' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${escapeHtml(row.status_pemilih || 'Perlu Verifikasi')}</span>
             </div>
           </div>
@@ -799,7 +799,7 @@ function populateSearchFilters() {
           'No. Nama | NIK (masked) | Dusun | Tgl Lahir | RT/RW | Status',
           '--------------------------------------------------------------------------'
         ];
-        voters.forEach((v, i) => lines.push([String(i + 1), v.nama || '-', v.nik_mask || '-', v.dusun || '-', v.tanggal_lahir || '-', 'RT ' + (v.rt || '-') + '/RW ' + (v.rw || '-'), v.status_pemilih || 'Perlu Verifikasi'].join(' | ')));
+        voters.forEach((v, i) => lines.push([String(i + 1), v.nama || '-', v.nik_mask || '-', v.tempat_lahir || v.dusun || '-', v.tanggal_lahir || '-', 'RT ' + (v.rt || '-') + '/RW ' + (v.rw || '-'), v.status_pemilih || 'Perlu Verifikasi'].join(' | ')));
         const escaped = lines.map(line => '(' + escapePdfText(line) + ') Tj');
         const perPage = 48;
         const pageStreams = [];
