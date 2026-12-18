@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SI-DPT Pringgabaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.35), transparent 45%),
+        linear-gradient(135deg, #07163b 0%, #0b1f5b 48%, #1d4ed8 100%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col items-center justify-start md:py-5">
+  <div id="app" class="w-full max-w-[460px] min-h-screen md:min-h-[820px] bg-[#F8FAFC] md:rounded-[32px] md:shadow-2xl md:border md:border-blue-200/30 flex flex-col relative overflow-hidden">
+    <!-- Header Mobile -->
+    <header class="sticky top-0 z-30 border-b border-white/15 bg-[#07163b]/95 backdrop-blur-md">
+      <div class="px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-blue-500/20 border border-blue-300/30 flex items-center justify-center text-white font-extrabold text-xs shrink-0">
+            DPT
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-white font-bold text-sm leading-tight truncate">SI-DPT Pringgabaya</h1>
+              <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 shrink-0">RESMI</span>
+            </div>
+            <p class="text-blue-200 text-[11px] truncate">Pilkades Desa Pringgabaya &bull; Lotim, NTB</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="switchTab('lapor')" title="Lapor / Bantuan" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+          <button type="button" onclick="switchTab('admin')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shrink-0 transition flex items-center gap-1.5 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            <span>Panitia</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-3.5 py-4 pb-24 space-y-4 overflow-y-auto">
+      <!-- Tab 1: Cek DPT -->
+      <section id="tab-cek" class="space-y-4">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#071336] via-[#0B1F5B] to-[#1D4ED8] text-white p-5 shadow-lg">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-sky-400/20 blur-xl"></div>
+          <div class="relative space-y-3">
+            <div>
+              <h2 class="text-xl font-extrabold leading-snug">Cek Daftar Pemilih Tetap (DPT) Online</h2>
+              <p class="text-xs text-blue-100/90 mt-1 leading-relaxed">
+                Cari berdasarkan NIK (16 digit), awalan kelompok (mis. <code class="text-amber-200 font-semibold">520308</code> atau <code class="text-amber-200 font-semibold">520306</code>), atau nama pemilih.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="rounded-2xl bg-white/10 border border-white/15 p-2.5">
+                <div class="text-[10px] text-blue-100/80 uppercase tracking-wider">Data DPT Aktif</div>
+                <div id="stat-total-dpt" class="text-base font-bold mt-0.5">4 Pemilih</div>
+              </div>
+              <div class="rounded-2xl bg-white/10 border border-white/15 p-2.5">
+                <div class="text-[10px] text-blue-100/80 uppercase tracking-wider">Dusun &amp; TPS Aktif</div>
+                <div class="text-base font-bold mt-0.5">6 Dusun &bull; 6 TPS</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-blue-100/85 pt-0.5">
+              <span>Kelompok NIK: 520306 &amp; 520308</span>
+              <span id="stat-sync-time" class="font-medium text-amber-200">Update: --:-- WITA</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-4 shadow-md border border-slate-200/80 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900">Pencarian Pemilih / Kelompok</h3>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="fillGroupPrefix('520308')" class="text-[11px] font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-full transition leading-tight text-center">
+                Coba<br class="sm:hidden" /> 520308
+              </button>
+              <button type="button" onclick="fillSampleNik()" class="text-[11px] font-semibold text-[#1D4ED8] bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-full transition leading-tight text-center">
+                Contoh<br class="sm:hidden" /> NIK
+              </button>
+            </div>
+          </div>
+
+          <form onsubmit="handleSearchSubmit(event)" class="space-y-3">
+            <div>
+              <label for="search-query" class="block text-xs font-medium text-slate-600 mb-1.5">
+                NIK (16 Digit), Awalan Kelompok (mis. 520308), atau Nama
+              </label>
+              <input id="search-query" type="text" placeholder="Contoh: 520308, 520306, atau Lalu Herman" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:bg-white focus:border-[#1D4ED8]" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="filter-dusun" class="block text-[11px] font-medium text-slate-600 mb-1">Dusun / Lingkungan</label>
+                <select id="filter-dusun" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#1D4ED8]">
+                  <option value="">Semua Dusun</option>
+                  <option value="Pringgabaya Utara">Pringgabaya Utara</option>
+                  <option value="Pringgabaya Selatan">Pringgabaya Selatan</option>
+                  <option value="Lendang Nangka">Lendang Nangka</option>
+                  <option value="Aik Dewa">Aik Dewa</option>
+                  <option value="Montong Baan">Montong Baan</option>
+                  <option value="Batu Yang">Batu Yang</option>
+                </select>
+              </div>
+              <div>
+                <label for="filter-tps" class="block text-[11px] font-medium text-slate-600 mb-1">Nomor TPS</label>
+                <select id="filter-tps" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#1D4ED8]">
+                  <option value="">Semua TPS</option>
+                  <option value="TPS 01">TPS 01</option>
+                  <option value="TPS 02">TPS 02</option>
+                  <option value="TPS 03">TPS 03</option>
+                  <option value="TPS 04">TPS 04</option>
+                  <option value="TPS 05">TPS 05</option>
+                  <option value="TPS 06">TPS 06</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full rounded-2xl bg-[#1D4ED8] hover:bg-[#0B1F5B] text-white text-sm font-semibold py-3.5 px-4 transition flex items-center justify-center gap-2 shadow-md shadow-blue-900/15">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <span>Cari Data DPT</span>
+            </button>
+          </form>
+        </div>
+
+        <div id="search-results" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Tab 2: Info TPS -->
+      <section id="tab-tps" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-4 shadow-md border border-slate-200/80 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-[#0B1F5B]">Rekap DPT &amp; Lokasi TPS</h2>
+              <p class="text-xs text-slate-500">Klik salah satu panel TPS untuk melihat daftar pemilih lengkap</p>
+            </div>
+            <div class="rounded-2xl bg-blue-50 text-[#1D4ED8] px-3 py-1.5 text-center leading-tight shrink-0">
+              <div id="tps-total-count" class="text-sm font-extrabold">6</div>
+              <div class="text-[10px] font-semibold">TPS</div>
+            </div>
+          </div>
+
+          <select id="tps-filter-select" onchange="renderTpsRekap()" class="w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none focus:border-[#1D4ED8]">
+            <option value="">Semua TPS</option>
+          </select>
+
+          <div id="tps-rekap-list" class="grid grid-cols-1 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2b: Detail TPS -->
+      <section id="tab-tps-detail" class="hidden space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="selectTpsPanel(null)" class="px-3.5 py-2 rounded-2xl bg-white text-[#0B1F5B] text-xs font-semibold shadow border border-slate-200">
+            &larr; Kembali ke Info TPS
+          </button>
+          <span id="tps-detail-badge" class="px-3 py-1.5 rounded-2xl bg-blue-50 text-[#1D4ED8] text-xs font-bold">TPS 01</span>
+        </div>
+
+        <div id="tps-detail-panel" class="glass-card rounded-3xl p-4 shadow-md border border-slate-200/80 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div id="tps-detail-code" class="text-xs font-bold text-[#1D4ED8]">TPS 01</div>
+              <h2 id="tps-detail-dusun" class="text-lg font-extrabold text-slate-900">Pringgabaya Utara</h2>
+              <p id="tps-detail-lokasi" class="text-xs text-slate-500">Balai Dusun Pringgabaya Utara</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="tps-detail-total-badge" class="px-2.5 py-1 rounded-xl bg-blue-50 text-[#1D4ED8] text-xs font-bold">0 Data</span>
+              <button type="button" onclick="downloadActiveTpsPDF()" class="px-3 py-1 rounded-xl bg-[#0B1F5B] text-white text-xs font-semibold">
+                PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            <input id="tps-voter-search" oninput="filterTpsVotersList(true)" type="text" placeholder="Cari nama, NIK, atau RT/RW..." class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-[#1D4ED8]" />
+            <select id="tps-voter-status" onchange="filterTpsVotersList(true)" class="w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm">
+              <option value="">Semua Status</option>
+              <option value="Terdaftar">Terdaftar</option>
+              <option value="Perlu Verifikasi">Perlu Verifikasi</option>
+            </select>
+          </div>
+
+          <div id="tps-voter-count" class="text-xs font-medium text-slate-600"></div>
+          <div id="tps-voter-list" class="space-y-2"></div>
+          <div id="tps-voter-pagination" class="flex items-center justify-between pt-2"></div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Lapor -->
+      <section id="tab-lapor" class="hidden space-y-3">
+        <div class="glass-card rounded-3xl p-4 shadow-md border border-slate-200/80 space-y-3.5">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Lapor / Tanggapan DPT</h2>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+              Ajukan perbaikan data jika ada kesalahan nama/NIK, belum terdaftar, pindah domisili, atau meninggal dunia.
+            </p>
+          </div>
+          <form onsubmit="submitComplaint(event)" class="space-y-3">
+            <div>
+              <label for="lap-nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Pelapor</label>
+              <input id="lap-nama" type="text" required placeholder="Sesuai KTP / KK" class="w-full rounded-2xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-[#1D4ED8]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="lap-nik" class="block text-xs font-semibold text-slate-700 mb-1">NIK (16 Digit)</label>
+                <input id="lap-nik" type="text" maxlength="16" required placeholder="520308..." class="w-full rounded-2xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-[#1D4ED8]" />
+              </div>
+              <div>
+                <label for="lap-dusun" class="block text-xs font-semibold text-slate-700 mb-1">Dusun</label>
+                <select id="lap-dusun" class="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 outline-none focus:border-[#1D4ED8]">
+                  <option value="Pringgabaya Utara">Pringgabaya Utara</option>
+                  <option value="Pringgabaya Selatan">Pringgabaya Selatan</option>
+                  <option value="Lendang Nangka">Lendang Nangka</option>
+                  <option value="Aik Dewa">Aik Dewa</option>
+                  <option value="Montong Baan">Montong Baan</option>
+                  <option value="Batu Yang">Batu Yang</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="lap-jenis" class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kendala</label>
+              <select id="lap-jenis" class="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none focus:border-[#1D4ED8]">
+                <option value="Salah Nama / NIK">Salah Nama / NIK</option>
+                <option value="Belum Terdaftar">Belum Terdaftar</option>
+                <option value="Pindah Domisili">Pindah Domisili</option>
+                <option value="Meninggal Dunia">Meninggal Dunia</option>
+              </select>
+            </div>
+            <div>
+              <label for="lap-catatan" class="block text-xs font-semibold text-slate-700 mb-1">Keterangan / Rincian Perbaikan</label>
+              <textarea id="lap-catatan" rows="3" required placeholder="Tuliskan detail perbaikan yang diminta..." class="w-full rounded-2xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-[#1D4ED8]"></textarea>
+            </div>
+            <div>
+              <label for="lap-lampiran" class="block text-xs font-semibold text-slate-700 mb-1">Lampiran Dokumen (Simulasi Lokal)</label>
+              <input id="lap-lampiran" type="file" accept=".jpg,.jpeg,.png,.pdf" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#1D4ED8] hover:file:bg-blue-100" />
+            </div>
+            <button type="submit" class="w-full rounded-2xl bg-[#1D4ED8] hover:bg-[#0B1F5B] text-white text-sm font-semibold px-4 py-3 shadow-md shadow-blue-900/15 transition">
+              Kirim Tiket Pengaduan
+            </button>
+          </form>
+        </div>
+
+        <div class="px-1 flex items-center justify-between text-xs">
+          <span class="font-bold tracking-wider uppercase text-slate-500">Riwayat Tiket Lokal</span>
+          <span id="complaint-count" class="font-bold text-[#1D4ED8]">0 Tiket</span>
+        </div>
+        <div id="complaint-list" class="space-y-2"></div>
+      </section>
+
+      <!-- Tab 4: Panduan -->
+      <section id="tab-panduan" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-4 shadow-md border border-slate-200/80 space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900">Syarat Memilih &amp; Tahapan</h2>
+          <ol class="space-y-3 text-xs text-slate-600 leading-relaxed">
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-blue-100 text-[#1D4ED8] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>Warga Negara Indonesia yang telah berusia 17 tahun atau sudah/pernah menikah dan berdomisili di Desa Pringgabaya.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-blue-100 text-[#1D4ED8] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>Membawa KTP-el asli atau surat keterangan domisili/identitas sah saat hadir di TPS.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-blue-100 text-[#1D4ED8] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>Masa tanggapan DPT dibuka sebelum penetapan DPT Final oleh Panitia Pilkades Desa Pringgabaya.</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="glass-card rounded-3xl p-4 shadow-md border border-slate-200/80 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">Kontak Panitia / PPS Desa</h3>
+          <div class="rounded-2xl bg-blue-50/80 border border-blue-200/70 p-3.5 text-xs text-slate-700 space-y-1">
+            <p class="font-bold text-[#0B1F5B]">Sekretariat Panitia Pilkades Desa Pringgabaya</p>
+            <p>Jl. Raya Pringgabaya, Kec. Pringgabaya, Kab. Lombok Timur, NTB</p>
+            <p>Jam Layanan: Senin&ndash;Sabtu, 08.00&ndash;15.00 WITA</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="pt-1 pb-2 text-center text-[11px] text-blue-100/80">
+        SI-DPT Desa Pringgabaya &bull; Kecamatan Pringgabaya, Kabupaten Lombok Timur, NTB.
+      </footer>
+
+      <!-- Tab 5: Akses & Admin -->
+      <section id="tab-admin" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-4 shadow-md border border-slate-200/80 space-y-3.5">
+          <div>
+            <h2 class="text-base font-bold text-[#0B1F5B]">Pengaturan Akses &amp; Panel Operator</h2>
+            <p class="text-xs text-slate-500">Admin mengelola akun Panitia &amp; Pendata; Panitia mengatur alokasi Pendata.</p>
+          </div>
+
+          <div id="admin-lock-box" class="space-y-2">
+            <div class="flex gap-2">
+              <input id="admin-passcode" type="password" placeholder="Kode / Passcode Operator" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#1D4ED8]" />
+              <button type="button" onclick="unlockAdmin()" class="px-4 py-2 rounded-xl bg-[#0B1F5B] text-white text-xs font-semibold">Masuk</button>
+            </div>
+          </div>
+
+          <div id="admin-panel" class="hidden space-y-3">
+            <div class="rounded-2xl bg-blue-50/70 border border-blue-200/80 p-3 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-blue-700 font-semibold">Hak Akses Aktif</div>
+                <div id="active-role-label" class="font-bold text-[#0B1F5B]">Admin Sistem</div>
+                <div id="active-scope-label" class="text-[11px] text-slate-600">Cakupan: Semua Dusun &amp; RT</div>
+              </div>
+              <button type="button" onclick="lockAdminSession()" class="px-2.5 py-1.5 rounded-xl bg-white border border-blue-200 text-[#0B1F5B] text-[11px] font-semibold">
+                Ganti Peran
+              </button>
+            </div>
+
+            <div id="multi-rt-scope-box" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-2.5 space-y-1">
+              <label for="active-rt-scope" class="block text-[10px] font-bold uppercase text-slate-600">Scope RT Aktif (Multi-RT)</label>
+              <select id="active-rt-scope" onchange="applyActiveRtScope()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"></select>
+            </div>
+
+            <!-- Pengaturan Akses -->
+            <div id="access-management-box" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 id="access-box-title" class="text-xs font-bold text-[#0B1F5B]">Pengaturan Akses &amp; Akun</h4>
+                <span id="access-box-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-[#1D4ED8]">ADMIN</span>
+              </div>
+
+              <form id="account-form" onsubmit="saveAccountAccess(event)" class="space-y-2">
+                <div id="admin-account-fields" class="grid grid-cols-2 gap-2">
+                  <input id="acc-code" type="text" required placeholder="Kode (PAN-02 / OP-02)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#1D4ED8]" />
+                  <select id="acc-role" onchange="toggleAccountRoleFields()" class="rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium">
+                    <option value="committee">Panitia</option>
+                    <option value="operator" selected>Pendata</option>
+                  </select>
+                </div>
+                <input id="acc-name" type="text" required placeholder="Nama Akun" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#1D4ED8]" />
+                <div id="acc-allocation-fields" class="grid grid-cols-1 gap-2">
+                  <select id="acc-dusun" class="rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-xs">
+                    <option value="Pringgabaya Utara">Pringgabaya Utara</option>
+                    <option value="Pringgabaya Selatan">Pringgabaya Selatan</option>
+                    <option value="Lendang Nangka">Lendang Nangka</option>
+                    <option value="Aik Dewa">Aik Dewa</option>
+                    <option value="Montong Baan">Montong Baan</option>
+                    <option value="Batu Yang">Batu Yang</option>
+                  </select>
+                  <input id="acc-rtrw" type="text" placeholder="RT / RW (pisahkan | jika multi)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#1D4ED8]" />
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" id="acc-submit-btn" class="flex-1 rounded-xl bg-[#0B1F5B] hover:bg-[#1D4ED8] text-white font-semibold py-2 text-[11px] transition">
+                    Simpan Akun &amp; Alokasi
+                  </button>
+                  <button type="button" id="acc-cancel-btn" onclick="cancelEditAccount()" class="hidden rounded-xl border border-slate-300 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700">
+                    Batal
+                  </button>
+                </div>
+              </form>
+
+              <div id="account-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+            </div>
+
+            <!-- Alat Input DPT -->
+            <div id="dpt-tools-box" class="rounded-2xl bg-blue-50/50 border border-blue-200/70 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-bold text-[#0B1F5B]">Input / Tambah Data DPT</h4>
+                <div class="flex items-center gap-1.5">
+                  <label id="adm-import-label" class="cursor-pointer px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold text-slate-700">
+                    CSV
+                    <input type="file" accept=".csv" onchange="importDptCsv(event)" class="hidden" />
+                  </label>
+                  <button type="button" id="adm-reset-btn" onclick="resetDemoData()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-semibold">
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <form id="admin-dpt-form" onsubmit="addAdminDpt(event)" class="space-y-2">
+                <input id="adm-nik" type="text" required placeholder="NIK (16 digit)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+                <input id="adm-nama" type="text" required placeholder="Nama Lengkap" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+                <input id="adm-ttl" type="text" placeholder="Tempat, Tanggal Lahir" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="adm-tps" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                    <option value="TPS 01">TPS 01</option>
+                    <option value="TPS 02">TPS 02</option>
+                    <option value="TPS 03">TPS 03</option>
+                    <option value="TPS 04">TPS 04</option>
+                    <option value="TPS 05">TPS 05</option>
+                    <option value="TPS 06">TPS 06</option>
+                  </select>
+                  <select id="adm-dusun" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                    <option value="Pringgabaya Utara">Pringgabaya Utara</option>
+                    <option value="Pringgabaya Selatan">Pringgabaya Selatan</option>
+                    <option value="Lendang Nangka">Lendang Nangka</option>
+                    <option value="Aik Dewa">Aik Dewa</option>
+                    <option value="Montong Baan">Montong Baan</option>
+                    <option value="Batu Yang">Batu Yang</option>
+                  </select>
+                </div>
+                <input id="adm-rtrw" type="text" placeholder="RT 01 / RW 01" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+                <button id="adm-submit-btn" type="submit" class="w-full rounded-xl bg-[#0B1F5B] hover:bg-[#1D4ED8] text-white font-semibold py-2 text-xs">
+                  Simpan Data DPT
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Mobile -->
+    <nav class="fixed md:absolute bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5">
+      <div class="grid grid-cols-4 gap-1">
+        <button type="button" id="nav-cek" onclick="switchTab('cek')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold bg-blue-50 text-[#0B1F5B] transition">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <span>Cek DPT</span>
+        </button>
+        <button type="button" id="nav-tps" onclick="switchTab('tps')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 transition">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Info TPS</span>
+        </button>
+        <button type="button" id="nav-lapor" onclick="switchTab('lapor')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 transition">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <span>Lapor</span>
+        </button>
+        <button type="button" id="nav-panduan" onclick="switchTab('panduan')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 transition">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Panduan</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden rounded-2xl bg-[#07163b] text-white px-4 py-2.5 text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      DPT: 'sidpt_pringgabaya_dpt_v1',
+      COMPLAINTS: 'sidpt_pringgabaya_complaints_v1',
+      OPERATORS: 'sidpt_pringgabaya_operators_v1',
+    };
+
+    const TPS_REKAP_DATA = [
+      { code: 'TPS 01', dusun: 'Pringgabaya Utara', lokasi: 'Balai Dusun Pringgabaya Utara', target: 450 },
+      { code: 'TPS 02', dusun: 'Pringgabaya Selatan', lokasi: 'SDN 1 Pringgabaya', target: 430 },
+      { code: 'TPS 03', dusun: 'Lendang Nangka', lokasi: 'Halaman Masjid Lendang Nangka', target: 440 },
+      { code: 'TPS 04', dusun: 'Aik Dewa', lokasi: 'Posyandu Aik Dewa', target: 420 },
+      { code: 'TPS 05', dusun: 'Montong Baan', lokasi: 'Balai Warga Montong Baan', target: 410 },
+      { code: 'TPS 06', dusun: 'Batu Yang', lokasi: 'MI Batu Yang', target: 400 },
+    ];
+
+    const DEFAULT_DPT = [
+      { nik: '5203081205900001', nama: 'Lalu Herman Saputra', ttl: 'Pringgabaya, 01 Mei 1990', tps: 'TPS 01', dusun: 'Pringgabaya Utara', rtrw: 'RT 02 / RW 01', status: 'Terdaftar' },
+      { nik: '5203085408940004', nama: 'Baiq Nurhayati', ttl: 'Pringgabaya, 14 Agu 1994', tps: 'TPS 02', dusun: 'Pringgabaya Selatan', rtrw: 'RT 01 / RW 03', status: 'Terdaftar' },
+      { nik: '5203080911880007', nama: 'Muhammad Zainudin', ttl: 'Lendang Nangka, 09 Nov 1988', tps: 'TPS 03', dusun: 'Lendang Nangka', rtrw: 'RT 03 / RW 02', status: 'Terdaftar' },
+      { nik: '5203086103960012', nama: 'Siti Aminah', ttl: 'Aik Dewa, 21 Mar 1996', tps: 'TPS 04', dusun: 'Aik Dewa', rtrw: 'RT 01 / RW 01', status: 'Perlu Verifikasi' },
+    ];
+
+    const DEFAULT_OPERATORS = [
+      {
+        code: 'PAN-01',
+        name: 'Panitia Pengatur Alokasi',
+        role: 'committee',
+        active: true,
+        assignments: [],
+      },
+      {
+        code: 'OP-01',
+        name: 'Pendata Pringgabaya Utara (Multi-RT)',
+        role: 'operator',
+        active: true,
+        assignments: [
+          { dusun: 'Pringgabaya Utara', rt_rw: 'RT 01 / RW 01' },
+          { dusun: 'Pringgabaya Utara', rt_rw: 'RT 02 / RW 01' },
+        ],
+      },
+      {
+        code: '202602',
+        name: 'Verifikator DPT',
+        role: 'viewer',
+        active: true,
+        assignments: [],
+      },
+    ];
+
+    let dptData = [];
+    let complaintsData = [];
+    let operatorsData = [];
+    let activeSession = null;
+    let editingNik = null;
+    let editingAccountCode = null;
+    let selectedTpsCode = null;
+    let tpsCurrentPage = 1;
+    let hasSubmittedSearch = false;
+    const TPS_PAGE_SIZE = 30;
+    function updateStats() {
+      const statEl = document.getElementById('stat-total-dpt');
+      const syncEl = document.getElementById('stat-sync-time');
+      if (statEl) statEl.textContent = `${dptData.length} Pemilih`;
+      if (syncEl) {
+        const now = new Date();
+        syncEl.textContent = 'Update: ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WITA';
+      }
+    }
+
+    function renderEmptySearchState() {
+      const container = document.getElementById('search-results');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="glass-card rounded-3xl p-6 text-center border border-slate-200/80 space-y-2">
+          <div class="w-11 h-11 rounded-2xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center mx-auto">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-slate-800">Siap Digunakan</p>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Klik <strong>Coba 520308</strong> atau ketik awalan NIK (mis. <code class="font-mono">520308</code> / <code class="font-mono">520306</code>) untuk melihat data satu kelompok.
+          </p>
+        </div>
+      `;
+    }
+
+    function fillGroupPrefix(prefix) {
+      document.getElementById('search-query').value = prefix;
+      document.getElementById('filter-dusun').value = '';
+      document.getElementById('filter-tps').value = '';
+      runSearch();
+      showToast(`Menampilkan kelompok awalan ${prefix}.`);
+    }
+
+    function fillSampleNik() {
+      document.getElementById('search-query').value = dptData[0]?.nik || '5203081205900001';
+      document.getElementById('filter-dusun').value = '';
+      document.getElementById('filter-tps').value = '';
+      runSearch();
+      showToast('Contoh NIK simulasi dimasukkan.');
+    }
+
+    function runSearch() {
+      const rawQ = (document.getElementById('search-query').value || '').trim();
+      const q = rawQ.toLowerCase();
+      const digits = rawQ.replace(/\D/g, '');
+      const isPrefix = rawQ !== '' && digits === rawQ && digits.length < 16;
+      const dusun = document.getElementById('filter-dusun')?.value || '';
+      const tps = document.getElementById('filter-tps')?.value || '';
+      const container = document.getElementById('search-results');
+      hasSubmittedSearch = true;
+
+      if (!rawQ && !dusun && !tps) {
+        hasSubmittedSearch = false;
+        renderEmptySearchState();
+        return;
+      }
+
+      const matches = dptData.filter((d) => {
+        const nikDigits = String(d.nik || '').replace(/\D/g, '');
+        const matchQ = !rawQ || (isPrefix
+          ? nikDigits.startsWith(digits)
+          : nikDigits.includes(digits || q) || String(d.nama || '').toLowerCase().includes(q));
+        return matchQ && (!dusun || d.dusun === dusun) && (!tps || d.tps === tps);
+      });
+
+      if (!matches.length) {
+        container.innerHTML = '<div class="glass-card rounded-3xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Data pemilih tidak ditemukan.</div>';
+        return;
+      }
+      container.innerHTML = matches.slice(0, 30).map((d) => `
+        <div class="rounded-2xl border border-slate-200 bg-white p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+          <div>
+            <div class="font-bold text-sm text-slate-900">${escapeHtml(d.nama)}</div>
+            <div class="text-xs text-slate-500 font-mono">NIK: ${escapeHtml(maskNik(d.nik))}</div>
+            <div class="text-xs text-slate-600">${escapeHtml(d.ttl || '-')} &bull; ${escapeHtml(d.rtrw || '-')}</div>
+          </div>
+          <div class="text-right">
+            <span class="inline-block px-2.5 py-1 rounded-xl bg-blue-50 text-[#1D4ED8] text-xs font-bold">${escapeHtml(d.tps)}</span>
+            <div class="text-[11px] text-slate-500 mt-1">${escapeHtml(d.dusun)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      runSearch();
+    }
+
+    function maskNik(nik) {
+      const digits = String(nik || '').replace(/\D/g, '');
+      if (digits.length < 7) return digits || '-';
+      return `${digits.slice(0, 4)}*********${digits.slice(-3)}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function loadStorage() {
+      try {
+        const rawDpt = JSON.parse(localStorage.getItem(STORAGE_KEYS.DPT) || 'null');
+        dptData = Array.isArray(rawDpt) && rawDpt.length ? rawDpt : [...DEFAULT_DPT];
+      } catch (e) {
+        dptData = [...DEFAULT_DPT];
+      }
+      try {
+        const rawOps = JSON.parse(localStorage.getItem(STORAGE_KEYS.OPERATORS) || 'null');
+        operatorsData = Array.isArray(rawOps) && rawOps.length ? rawOps : [...DEFAULT_OPERATORS];
+      } catch (e) {
+        operatorsData = [...DEFAULT_OPERATORS];
+      }
+      try {
+        const rawComp = JSON.parse(localStorage.getItem(STORAGE_KEYS.COMPLAINTS) || '[]');
+        complaintsData = Array.isArray(rawComp) ? rawComp : [];
+      } catch (e) {
+        complaintsData = [];
+      }
+    }
+
+    function switchTab(tab) {
+      const tabs = ['cek', 'tps', 'tps-detail', 'lapor', 'panduan', 'admin'];
+      tabs.forEach((t) => {
+        document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.id === `nav-${tab}` || (tab === 'tps-detail' && btn.id === 'nav-tps');
+        btn.className = isActive
+          ? 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold bg-blue-50 text-[#0B1F5B] transition'
+          : 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 transition';
+      });
+      if (tab === 'tps') renderTpsRekap();
+      if (tab === 'lapor') renderComplaints();
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      const q = (document.getElementById('search-query').value || '').trim().toLowerCase();
+      const container = document.getElementById('search-results');
+      const matches = dptData.filter((d) => {
+        if (!q) return true;
+        return (
+          String(d.nama || '').toLowerCase().includes(q) ||
+          String(d.nik || '').includes(q) ||
+          String(d.tps || '').toLowerCase().includes(q) ||
+          String(d.dusun || '').toLowerCase().includes(q)
+        );
+      });
+      if (!matches.length) {
+        container.innerHTML = '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Data pemilih tidak ditemukan.</div>';
+        return;
+      }
+      container.innerHTML = matches.slice(0, 30).map((d) => `
+        <div class="rounded-2xl border border-slate-200 bg-white p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm text-slate-900">${escapeHtml(d.nama)}</div>
+            <div class="text-xs text-slate-500 font-mono">NIK: ${escapeHtml(maskNik(d.nik))}</div>
+            <div class="text-xs text-slate-600">${escapeHtml(d.ttl || '-')} &bull; ${escapeHtml(d.rtrw || '-')}</div>
+          </div>
+          <div class="text-right">
+            <span class="inline-block px-2.5 py-1 rounded-xl bg-blue-50 text-[#1D4ED8] text-xs font-bold">${escapeHtml(d.tps)}</span>
+            <div class="text-[11px] text-slate-500 mt-1">${escapeHtml(d.dusun)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function populateTpsDropdown() {
+      const sel = document.getElementById('tps-filter-select');
+      if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = '<option value="">Semua TPS</option>' + TPS_REKAP_DATA.map((t) =>
+        `<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)} — ${escapeHtml(t.dusun)}</option>`
+      ).join('');
+      sel.value = current;
+    }
+
+    function renderTpsRekap() {
+      populateTpsDropdown();
+      const filterCode = document.getElementById('tps-filter-select')?.value || '';
+      const listEl = document.getElementById('tps-rekap-list');
+      const totalEl = document.getElementById('tps-total-count');
+      if (!listEl) return;
+
+      const items = filterCode ? TPS_REKAP_DATA.filter((t) => t.code === filterCode) : TPS_REKAP_DATA;
+      if (totalEl) totalEl.textContent = String(TPS_REKAP_DATA.length);
+
+      listEl.innerHTML = items.map((t) => {
+        const count = dptData.filter((d) => d.tps === t.code).length;
+        const pct = Math.min(100, Math.round((count / Math.max(1, t.target)) * 100));
+        return `
+          <div onclick="selectTpsPanel('${escapeHtml(t.code)}')" class="cursor-pointer rounded-3xl border border-slate-200 bg-white p-4 space-y-3 hover:border-[#1D4ED8] transition">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-[#1D4ED8]">${escapeHtml(t.code)}</div>
+                <div class="font-bold text-sm text-slate-900">${escapeHtml(t.dusun)}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(t.lokasi)}</div>
+              </div>
+              <span class="text-xs font-bold text-slate-800 shrink-0">${count} Data</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full bg-[#1D4ED8] rounded-full transition-all" style="width:${Math.max(pct, count > 0 ? 6 : 0)}%"></div>
+            </div>
+            <div class="pt-1 border-t border-slate-100 flex items-center justify-between text-xs" onclick="event.stopPropagation()">
+              <span class="text-slate-500">Unduh DPT ${escapeHtml(t.code)}</span>
+              <button type="button" onclick="downloadTpsPDF('${escapeHtml(t.code)}')" class="text-[#1D4ED8] hover:underline font-semibold">
+                Download PDF
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectTpsPanel(tpsCode) {
+      if (!tpsCode) {
+        selectedTpsCode = null;
+        switchTab('tps');
+        return;
+      }
+      selectedTpsCode = tpsCode;
+      tpsCurrentPage = 1;
+      const meta = TPS_REKAP_DATA.find((t) => t.code === tpsCode) || { code: tpsCode, dusun: '-', lokasi: '-' };
+      const count = dptData.filter((d) => d.tps === tpsCode).length;
+
+      document.getElementById('tps-detail-badge').textContent = tpsCode;
+      document.getElementById('tps-detail-code').textContent = tpsCode;
+      document.getElementById('tps-detail-dusun').textContent = meta.dusun;
+      document.getElementById('tps-detail-lokasi').textContent = meta.lokasi;
+      document.getElementById('tps-detail-total-badge').textContent = `${count} Data`;
+      document.getElementById('tps-voter-search').value = '';
+      document.getElementById('tps-voter-status').value = '';
+
+      switchTab('tps-detail');
+      filterTpsVotersList(true);
+    }
+
+    function downloadActiveTpsPDF() {
+      if (selectedTpsCode) downloadTpsPDF(selectedTpsCode);
+    }
+
+    function filterTpsVotersList(resetPage = false) {
+      if (!selectedTpsCode) return;
+      if (resetPage) tpsCurrentPage = 1;
+
+      const q = (document.getElementById('tps-voter-search')?.value || '').trim().toLowerCase();
+      const status = document.getElementById('tps-voter-status')?.value || '';
+      const filtered = dptData.filter((d) => {
+        if (d.tps !== selectedTpsCode) return false;
+        if (status && d.status !== status) return false;
+        if (!q) return true;
+        return (
+          String(d.nama || '').toLowerCase().includes(q) ||
+          String(d.nik || '').includes(q) ||
+          String(d.rtrw || '').toLowerCase().includes(q)
+        );
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / TPS_PAGE_SIZE));
+      tpsCurrentPage = Math.min(tpsCurrentPage, totalPages);
+      const start = (tpsCurrentPage - 1) * TPS_PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + TPS_PAGE_SIZE);
+
+      document.getElementById('tps-voter-count').textContent = filtered.length
+        ? `Menampilkan ${start + 1}-${start + pageItems.length} dari ${filtered.length} pemilih di ${selectedTpsCode}`
+        : `Menampilkan 0 pemilih di ${selectedTpsCode}`;
+
+      const listEl = document.getElementById('tps-voter-list');
+      listEl.innerHTML = pageItems.length
+        ? pageItems.map((d, idx) => `
+          <div class="rounded-2xl border border-slate-200 bg-white p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-sm text-slate-900">${start + idx + 1}. ${escapeHtml(d.nama)}</div>
+              <div class="text-xs text-slate-500 font-mono">NIK: ${escapeHtml(maskNik(d.nik))}</div>
+              <div class="text-xs text-slate-600">${escapeHtml(d.ttl || '-')} &bull; ${escapeHtml(d.rtrw || '-')}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-blue-50 text-[#1D4ED8] text-xs font-semibold shrink-0">${escapeHtml(d.status || 'Terdaftar')}</span>
+          </div>
+        `).join('')
+        : '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Tidak ada data pemilih yang cocok.</div>';
+
+      const pagerEl = document.getElementById('tps-voter-pagination');
+      pagerEl.innerHTML = `
+        <button type="button" ${tpsCurrentPage <= 1 ? 'disabled' : ''} onclick="changeTpsPage(-1)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold disabled:opacity-40">&larr; Prev</button>
+        <span class="text-xs font-semibold text-slate-600">Hal ${tpsCurrentPage} / ${totalPages}</span>
+        <button type="button" ${tpsCurrentPage >= totalPages ? 'disabled' : ''} onclick="changeTpsPage(1)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold disabled:opacity-40">Next &rarr;</button>
+      `;
+    }
+
+    function changeTpsPage(delta) {
+      tpsCurrentPage = Math.max(1, tpsCurrentPage + delta);
+      filterTpsVotersList(false);
+    }
+
+    // Generator PDF mandiri (A4) dengan isolasi state warna q...Q
+    function escapePdfText(str) {
+      return String(str || '')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+    }
+
+    function downloadTpsPDF(tpsCode) {
+      try {
+        const meta = TPS_REKAP_DATA.find((t) => t.code === tpsCode) || { code: tpsCode, dusun: '-', lokasi: '-' };
+        const voters = dptData.filter((d) => d.tps === tpsCode);
+        const perPage = 32;
+        const pages = [];
+        const totalPages = Math.max(1, Math.ceil(voters.length / perPage));
+
+        for (let p = 0; p < totalPages; p++) {
+          const chunk = voters.slice(p * perPage, (p + 1) * perPage);
+          const cmds = [];
+          // Header navy
+          cmds.push('q 0.043 0.122 0.357 rg 0 772 595 70 re f Q');
+          cmds.push('q BT /F2 14 Tf 1 1 1 rg 36 812 Td (' + escapePdfText('SI-DPT PRINGGABAYA - ' + meta.code) + ') Tj ET');
+          cmds.push('q BT /F1 10 Tf 0.82 0.89 1 rg 36 792 Td (' + escapePdfText(meta.dusun + ' - ' + meta.lokasi) + ') Tj ET');
+          cmds.push('q BT /F1 9 Tf 0.15 0.2 0.3 rg 36 752 Td (' + escapePdfText('Total Pemilih: ' + voters.length + ' | Hal ' + (p + 1) + '/' + totalPages) + ') Tj ET');
+
+          // Table header
+          cmds.push('q 0.91 0.94 0.99 rg 36 726 523 18 re f Q');
+          cmds.push('q BT /F2 8.5 Tf 0.04 0.12 0.35 rg 42 732 Td (No) Tj 72 732 Td (Nama) Tj 215 732 Td (NIK) Tj 318 732 Td (Tempat, Tgl Lahir) Tj 468 732 Td (RT/RW) Tj ET');
+
+          let y = 708;
+          chunk.forEach((v, idx) => {
+            const no = p * perPage + idx + 1;
+            cmds.push('q BT /F1 8 Tf 0.1 0.12 0.16 rg 42 ' + y + ' Td (' + escapePdfText(String(no)) + ') Tj ' +
+              '72 ' + y + ' Td (' + escapePdfText(String(v.nama || '').slice(0, 26)) + ') Tj ' +
+              '215 ' + y + ' Td (' + escapePdfText(maskNik(v.nik)) + ') Tj ' +
+              '318 ' + y + ' Td (' + escapePdfText(String(v.ttl || '-').slice(0, 26)) + ') Tj ' +
+              '468 ' + y + ' Td (' + escapePdfText(String(v.rtrw || '-').slice(0, 16)) + ') Tj ET');
+            y -= 20;
+          });
+
+          pages.push(cmds.join('\n'));
+        }
+
+        const objects = [];
+        const addObj = (body) => {
+          objects.push(body);
+          return objects.length;
+        };
+
+        const catalogId = addObj('');
+        const pagesId = addObj('');
+        const font1Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+        const font2Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+
+        const pageIds = pages.map((stream) => {
+          const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+          return addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${font1Id} 0 R /F2 ${font2Id} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        });
+
+        objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+        objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
+
+        let pdf = '%PDF-1.4\n';
+        const offsets = [0];
+        objects.forEach((body, idx) => {
+          offsets.push(pdf.length);
+          pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`;
+        });
+        const xrefPos = pdf.length;
+        pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= objects.length; i++) {
+          pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+        }
+        pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+        const blob = new Blob([pdf], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `DPT_${tpsCode.replace(/\s+/g, '_')}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`PDF ${tpsCode} diunduh.`);
+      } catch (err) {
+        showToast('Gagal membuat PDF.');
+      }
+    }
+
+    function lockAdminSession() {
+      adminUnlocked = false;
+      activeSession = null;
+      activeRtScopeIndex = 0;
+      cancelEditAccount();
+      document.getElementById('admin-passcode').value = '';
+      document.getElementById('admin-lock-box').classList.remove('hidden');
+      document.getElementById('admin-panel').classList.add('hidden');
+    }
+
+    function unlockAdmin() {
+      const code = (document.getElementById('admin-passcode').value || '').trim().toUpperCase();
+      if (code === '2026') {
+        activeSession = { code: '2026', name: 'Admin Sistem', role: 'admin', assignments: [] };
+      } else if (code === '202602') {
+        activeSession = { code: '202602', name: 'Verifikator DPT', role: 'viewer', assignments: [] };
+      } else {
+        const op = operatorsData.find((o) => o.active !== false && String(o.code || '').toUpperCase() === code);
+        if (!op) {
+          showToast('Kode demo: 2026, PAN-01, OP-01, atau 202602');
+          return;
+        }
+        activeSession = {
+          code: op.code,
+          name: op.name,
+          role: op.role || 'operator',
+          assignments: Array.isArray(op.assignments) ? op.assignments : [],
+        };
+      }
+      activeRtScopeIndex = 0;
+      cancelEditAccount();
+      document.getElementById('admin-lock-box').classList.add('hidden');
+      document.getElementById('admin-panel').classList.remove('hidden');
+      syncRoleUI();
+      showToast(`Masuk sebagai ${activeSession.name}.`);
+    }
+
+    function syncRoleUI() {
+      if (!activeSession) return;
+      const roleLabel = document.getElementById('active-role-label');
+      const scopeLabel = document.getElementById('active-scope-label');
+      const multiBox = document.getElementById('multi-rt-scope-box');
+      const rtSelect = document.getElementById('active-rt-scope');
+      const accessBox = document.getElementById('access-management-box');
+      const accessTitle = document.getElementById('access-box-title');
+      const accessBadge = document.getElementById('access-box-badge');
+      const adminAccountFields = document.getElementById('admin-account-fields');
+      const accNameEl = document.getElementById('acc-name');
+      const accSubmitBtn = document.getElementById('acc-submit-btn');
+      const dptForm = document.getElementById('admin-dpt-form');
+      const dusunEl = document.getElementById('adm-dusun');
+      const rtrwEl = document.getElementById('adm-rtrw');
+      const submitBtn = document.getElementById('adm-submit-btn');
+      const resetBtn = document.getElementById('adm-reset-btn');
+      const importLabel = document.getElementById('adm-import-label');
+
+      roleLabel.textContent = activeSession.name;
+
+      if (activeSession.role === 'admin') {
+        scopeLabel.textContent = 'Cakupan: Buat Akun Panitia & Pendata + Semua DPT';
+        multiBox.classList.add('hidden');
+        accessBox.classList.remove('hidden');
+        accessTitle.textContent = 'Pengaturan Akun Panitia & Pendata';
+        accessBadge.textContent = 'ADMIN';
+        adminAccountFields.classList.remove('hidden');
+        accNameEl.disabled = false;
+        accSubmitBtn.textContent = editingAccountCode ? 'Perbarui Akun & Alokasi' : 'Simpan Akun & Alokasi';
+        toggleAccountRoleFields();
+        renderAccountManagementList();
+
+        dptForm.classList.remove('hidden');
+        dusunEl.disabled = false;
+        rtrwEl.readOnly = false;
+        submitBtn.disabled = false;
+        resetBtn.disabled = false;
+        resetBtn.classList.remove('hidden');
+        importLabel.classList.remove('opacity-40', 'pointer-events-none');
+      } else if (activeSession.role === 'committee') {
+        scopeLabel.textContent = 'Cakupan: Khusus Mengatur Alokasi Pendata';
+        multiBox.classList.add('hidden');
+        accessBox.classList.remove('hidden');
+        accessTitle.textContent = 'Alokasi Tugas Pendata';
+        accessBadge.textContent = 'PANITIA';
+        adminAccountFields.classList.add('hidden');
+        accNameEl.disabled = true;
+        accSubmitBtn.textContent = editingAccountCode ? 'Simpan Alokasi Pendata' : 'Pilih Pendata untuk Atur Alokasi';
+        document.getElementById('acc-allocation-fields').classList.remove('hidden');
+        renderAccountManagementList();
+
+        dptForm.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+      } else if (activeSession.role === 'viewer') {
+        scopeLabel.textContent = 'Cakupan: Baca & Ekspor Saja';
+        multiBox.classList.add('hidden');
+        accessBox.classList.add('hidden');
+        dptForm.classList.remove('hidden');
+        dusunEl.disabled = true;
+        rtrwEl.readOnly = true;
+        submitBtn.disabled = true;
+        resetBtn.disabled = true;
+        resetBtn.classList.remove('hidden');
+        importLabel.classList.add('opacity-40', 'pointer-events-none');
+      } else {
+        accessBox.classList.add('hidden');
+        dptForm.classList.remove('hidden');
+        resetBtn.classList.add('hidden');
+        const assigns = activeSession.assignments || [];
+        if (assigns.length > 1) {
+          multiBox.classList.remove('hidden');
+          rtSelect.innerHTML = assigns.map((a, i) => `<option value="${i}">${escapeHtml(a.dusun)} — ${escapeHtml(a.rt_rw)}</option>`).join('');
+          rtSelect.value = String(activeRtScopeIndex);
+        } else {
+          multiBox.classList.add('hidden');
+        }
+        applyActiveRtScope();
+        submitBtn.disabled = false;
+        importLabel.classList.remove('opacity-40', 'pointer-events-none');
+      }
+    }
+
+    function toggleAccountRoleFields() {
+      const role = document.getElementById('acc-role')?.value || 'operator';
+      const allocFields = document.getElementById('acc-allocation-fields');
+      if (allocFields) allocFields.classList.toggle('hidden', role !== 'operator');
+    }
+
+    function parseAssignmentsInput(dusun, rawRtRw) {
+      const parts = String(rawRtRw || '')
+        .split('|')
+        .map((s) => s.replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+      const list = parts.length ? parts : ['RT 01 / RW 01'];
+      return list.map((rt_rw) => ({ dusun, rt_rw }));
+    }
+
+    function saveAccountAccess(e) {
+      e.preventDefault();
+      if (!activeSession) return;
+      const dusun = document.getElementById('acc-dusun').value;
+      const rawRtRw = document.getElementById('acc-rtrw').value;
+
+      if (activeSession.role === 'committee') {
+        if (!editingAccountCode) {
+          showToast('Panitia hanya bisa memilih Pendata untuk mengatur alokasi.');
+          return;
+        }
+        const idx = operatorsData.findIndex((o) => o.code === editingAccountCode && o.role === 'operator');
+        if (idx === -1) return;
+        operatorsData[idx] = { ...operatorsData[idx], assignments: parseAssignmentsInput(dusun, rawRtRw) };
+        localStorage.setItem(STORAGE_KEYS.OPERATORS, JSON.stringify(operatorsData));
+        cancelEditAccount();
+        renderAccountManagementList();
+        showToast('Alokasi Pendata diperbarui.');
+        return;
+      }
+
+      if (activeSession.role !== 'admin') return;
+      const code = document.getElementById('acc-code').value.trim().toUpperCase();
+      const role = document.getElementById('acc-role').value;
+      const name = document.getElementById('acc-name').value.trim();
+      if (!code || !name || code === '2026' || code === '202602') return;
+
+      const assignments = role === 'operator' ? parseAssignmentsInput(dusun, rawRtRw) : [];
+      const nextAccount = { code, name, role, active: true, assignments };
+      const existingIdx = operatorsData.findIndex((o) => String(o.code || '').toUpperCase() === code);
+
+      if (editingAccountCode) {
+        operatorsData = operatorsData.map((o) => (o.code === editingAccountCode ? nextAccount : o));
+      } else if (existingIdx >= 0) {
+        operatorsData[existingIdx] = nextAccount;
+      } else {
+        operatorsData.unshift(nextAccount);
+      }
+
+      localStorage.setItem(STORAGE_KEYS.OPERATORS, JSON.stringify(operatorsData));
+      cancelEditAccount();
+      renderAccountManagementList();
+      showToast(`Akun ${code} tersimpan.`);
+    }
+
+    function startEditAccount(code) {
+      const acc = operatorsData.find((o) => o.code === code);
+      if (!acc) return;
+      if (activeSession?.role === 'committee' && acc.role !== 'operator') {
+        showToast('Panitia hanya dapat mengatur alokasi Pendata.');
+        return;
+      }
+      editingAccountCode = acc.code;
+      document.getElementById('acc-code').value = acc.code;
+      document.getElementById('acc-code').disabled = true;
+      document.getElementById('acc-role').value = acc.role || 'operator';
+      document.getElementById('acc-role').disabled = activeSession?.role === 'committee';
+      document.getElementById('acc-name').value = acc.name || '';
+      const assigns = Array.isArray(acc.assignments) ? acc.assignments : [];
+      document.getElementById('acc-dusun').value = assigns[0]?.dusun || 'Pringgabaya Utara';
+      document.getElementById('acc-rtrw').value = assigns.map((a) => a.rt_rw).join(' | ');
+      document.getElementById('acc-cancel-btn').classList.remove('hidden');
+      toggleAccountRoleFields();
+      syncRoleUI();
+    }
+
+    function cancelEditAccount() {
+      editingAccountCode = null;
+      document.getElementById('account-form')?.reset();
+      const codeEl = document.getElementById('acc-code');
+      const roleEl = document.getElementById('acc-role');
+      if (codeEl) codeEl.disabled = false;
+      if (roleEl) roleEl.disabled = false;
+      document.getElementById('acc-cancel-btn')?.classList.add('hidden');
+      toggleAccountRoleFields();
+      if (activeSession) syncRoleUI();
+    }
+
+    function deleteAccount(code) {
+      if (activeSession?.role !== 'admin') return;
+      operatorsData = operatorsData.filter((o) => o.code !== code);
+      localStorage.setItem(STORAGE_KEYS.OPERATORS, JSON.stringify(operatorsData));
+      if (editingAccountCode === code) cancelEditAccount();
+      renderAccountManagementList();
+      showToast(`Akun ${code} dihapus.`);
+    }
+
+    function renderAccountManagementList() {
+      const container = document.getElementById('account-list');
+      if (!container || !activeSession) return;
+      const isAdmin = activeSession.role === 'admin';
+      const list = isAdmin
+        ? operatorsData.filter((o) => o.role === 'committee' || o.role === 'operator')
+        : operatorsData.filter((o) => o.role === 'operator');
+
+      if (!list.length) {
+        container.innerHTML = '<div class="rounded-xl bg-white border border-slate-200 p-2 text-[11px] text-slate-500 text-center">Belum ada akun terdaftar.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map((o) => {
+        const isCommittee = o.role === 'committee';
+        const allocText = isCommittee
+          ? 'Akses: Atur Alokasi Pendata'
+          : (o.assignments || []).map((a) => `${a.dusun} (${a.rt_rw})`).join(' | ') || 'Belum dialokasikan';
+        return `
+          <div class="rounded-xl bg-white border border-slate-200 p-2 flex items-center justify-between gap-2 text-[11px]">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${escapeHtml(o.code)} • ${escapeHtml(o.name)}</div>
+              <div class="text-[10px] text-slate-500 truncate">${isCommittee ? 'PANITIA' : 'PENDATA'} — ${escapeHtml(allocText)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick='startEditAccount(${JSON.stringify(o.code)})' class="px-2 py-1 rounded-lg bg-blue-50 text-[#1D4ED8] font-semibold">
+                ${isAdmin ? 'Edit' : 'Alokasi'}
+              </button>
+              ${isAdmin ? `<button type="button" onclick='deleteAccount(${JSON.stringify(o.code)})' class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold">Hapus</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addAdminDpt(e) {
+      e.preventDefault();
+      if (!activeSession || !['admin', 'operator'].includes(activeSession.role)) return;
+      const item = {
+        nik: document.getElementById('adm-nik').value.trim(),
+        nama: document.getElementById('adm-nama').value.trim(),
+        ttl: document.getElementById('adm-ttl').value.trim() || '-',
+        tps: document.getElementById('adm-tps').value,
+        dusun: document.getElementById('adm-dusun').value,
+        rtrw: document.getElementById('adm-rtrw').value.trim() || 'RT 01 / RW 01',
+        status: 'Terdaftar',
+      };
+      dptData.unshift(item);
+      localStorage.setItem(STORAGE_KEYS.DPT, JSON.stringify(dptData));
+      document.getElementById('admin-dpt-form').reset();
+      updateStats();
+      if (hasSubmittedSearch) runSearch();
+      showToast('Data DPT tersimpan.');
+    }
+
+    function importDptCsv(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').split(/\r?\n/).filter(Boolean);
+        let added = 0;
+        lines.slice(1).forEach((line) => {
+          const cols = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+          if (cols.length >= 2) {
+            dptData.unshift({
+              nik: cols[0],
+              nama: cols[1],
+              ttl: cols[2] || '-',
+              tps: cols[3] || 'TPS 01',
+              dusun: cols[4] || 'Pringgabaya Utara',
+              rtrw: cols[5] || 'RT 01 / RW 01',
+              status: 'Terdaftar',
+            });
+            added++;
+          }
+        });
+        localStorage.setItem(STORAGE_KEYS.DPT, JSON.stringify(dptData));
+        updateStats();
+        if (hasSubmittedSearch) runSearch();
+        showToast(`${added} baris CSV diimpor.`);
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      dptData = [...DEFAULT_DPT];
+      operatorsData = [...DEFAULT_OPERATORS];
+      localStorage.setItem(STORAGE_KEYS.DPT, JSON.stringify(dptData));
+      localStorage.setItem(STORAGE_KEYS.OPERATORS, JSON.stringify(operatorsData));
+      updateStats();
+      hasSubmittedSearch = false;
+      renderEmptySearchState();
+      renderTpsRekap();
+      renderAccountManagementList();
+      showToast('Data demo direset.');
+    }
+
+    function submitComplaint(e) {
+      e.preventDefault();
+      const fileName = document.getElementById('lap-lampiran')?.files?.[0]?.name || '';
+      const ticketCode = 'TKT-' + String(Math.floor(100000 + Math.random() * 900000));
+      complaintsData.unshift({
+        id: ticketCode,
+        nama: document.getElementById('lap-nama').value.trim(),
+        nik: maskNik(document.getElementById('lap-nik').value.trim()),
+        dusun: document.getElementById('lap-dusun')?.value || 'Pringgabaya Utara',
+        jenis: document.getElementById('lap-jenis')?.value || 'Salah Nama / NIK',
+        catatan: document.getElementById('lap-catatan').value.trim(),
+        lampiran: fileName,
+        createdAt: new Date().toLocaleDateString('id-ID'),
+      });
+      localStorage.setItem(STORAGE_KEYS.COMPLAINTS, JSON.stringify(complaintsData));
+      e.target.reset();
+      renderComplaints();
+      showToast(`Tiket ${ticketCode} terkirim.`);
+    }
+
+    function renderComplaints() {
+      const el = document.getElementById('complaint-list');
+      const countEl = document.getElementById('complaint-count');
+      if (countEl) countEl.textContent = `${complaintsData.length} Tiket`;
+      if (!el) return;
+      if (!complaintsData.length) {
+        el.innerHTML = '';
+        return;
+      }
+      el.innerHTML = complaintsData.map((c) => `
+        <div class="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs space-y-1 shadow-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono font-bold text-[#0B1F5B]">${escapeHtml(c.id || 'TKT-LOKAL')}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 font-semibold">${escapeHtml(c.jenis || 'Tanggapan DPT')}</span>
+          </div>
+          <div class="font-bold text-slate-900">${escapeHtml(c.nama)} <span class="font-normal text-slate-500">&bull; ${escapeHtml(c.dusun || '-')}</span></div>
+          <div class="font-mono text-[11px] text-slate-500">NIK: ${escapeHtml(c.nik)}</div>
+          <div class="text-slate-600">${escapeHtml(c.catatan)}</div>
+          ${c.lampiran ? `<div class="text-[11px] text-[#1D4ED8] font-medium">Lampiran: ${escapeHtml(c.lampiran)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      updateStats();
+      renderEmptySearchState();
+      renderTpsRekap();
+      renderComplaints();
+    });
+  </script>
+</body>
+</html>
