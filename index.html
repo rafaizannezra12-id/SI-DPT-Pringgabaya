@@ -584,8 +584,6 @@
       if (tab === 'lapor') renderComplaints();
     }
 
-    function handleSearchSubmit(e) { e.preventDefault(); runSearch(); }
-
     function populateTpsDropdown() {
       const sel=document.getElementById('tps-filter-select'); if(!sel)return; const current=sel.value;
       sel.innerHTML='<option value="">Semua TPS</option>'+TPS_REKAP_DATA.map(t=>`<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)} — ${escapeHtml(t.dusun||'-')}</option>`).join(''); sel.value=current;
