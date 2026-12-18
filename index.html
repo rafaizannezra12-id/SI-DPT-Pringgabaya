@@ -72,15 +72,15 @@
             <div class="grid grid-cols-2 gap-2 pt-1">
               <div class="rounded-2xl bg-white/10 border border-white/15 p-2.5">
                 <div class="text-[10px] text-blue-100/80 uppercase tracking-wider">Data DPT Aktif</div>
-                <div id="stat-total-dpt" class="text-base font-bold mt-0.5">4 Pemilih</div>
+                <div id="stat-total-dpt" class="text-base font-bold mt-0.5">Memuat…</div>
               </div>
               <div class="rounded-2xl bg-white/10 border border-white/15 p-2.5">
                 <div class="text-[10px] text-blue-100/80 uppercase tracking-wider">Dusun &amp; TPS Aktif</div>
-                <div class="text-base font-bold mt-0.5">6 Dusun &bull; 6 TPS</div>
+                <div id="stat-wilayah-tps" class="text-base font-bold mt-0.5">Memuat…</div>
               </div>
             </div>
             <div class="flex items-center justify-between text-[11px] text-blue-100/85 pt-0.5">
-              <span>Kelompok NIK: 520306 &amp; 520308</span>
+              <span>Data diperbarui langsung dari server produksi</span>
               <span id="stat-sync-time" class="font-medium text-amber-200">Update: --:-- WITA</span>
             </div>
           </div>
@@ -104,33 +104,19 @@
               <label for="search-query" class="block text-xs font-medium text-slate-600 mb-1.5">
                 NIK (16 Digit), Awalan Kelompok (mis. 520308), atau Nama
               </label>
-              <input id="search-query" type="text" placeholder="Contoh: 520308, 520306, atau Lalu Herman" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:bg-white focus:border-[#1D4ED8]" />
+              <input id="search-query" type="text" placeholder="Masukkan nama pemilih atau minimal 8 digit awal NIK" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:bg-white focus:border-[#1D4ED8]" />
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label for="filter-dusun" class="block text-[11px] font-medium text-slate-600 mb-1">Dusun / Lingkungan</label>
                 <select id="filter-dusun" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#1D4ED8]">
-                  <option value="">Semua Dusun</option>
-                  <option value="Pringgabaya Utara">Pringgabaya Utara</option>
-                  <option value="Pringgabaya Selatan">Pringgabaya Selatan</option>
-                  <option value="Lendang Nangka">Lendang Nangka</option>
-                  <option value="Aik Dewa">Aik Dewa</option>
-                  <option value="Montong Baan">Montong Baan</option>
-                  <option value="Batu Yang">Batu Yang</option>
-                </select>
+                  <option value="">Semua Dusun</option></select>
               </div>
               <div>
                 <label for="filter-tps" class="block text-[11px] font-medium text-slate-600 mb-1">Nomor TPS</label>
                 <select id="filter-tps" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#1D4ED8]">
-                  <option value="">Semua TPS</option>
-                  <option value="TPS 01">TPS 01</option>
-                  <option value="TPS 02">TPS 02</option>
-                  <option value="TPS 03">TPS 03</option>
-                  <option value="TPS 04">TPS 04</option>
-                  <option value="TPS 05">TPS 05</option>
-                  <option value="TPS 06">TPS 06</option>
-                </select>
+                  <option value="">Semua TPS</option></select>
               </div>
             </div>
 
@@ -155,7 +141,7 @@
               <p class="text-xs text-slate-500">Klik salah satu panel TPS untuk melihat daftar pemilih lengkap</p>
             </div>
             <div class="rounded-2xl bg-blue-50 text-[#1D4ED8] px-3 py-1.5 text-center leading-tight shrink-0">
-              <div id="tps-total-count" class="text-sm font-extrabold">6</div>
+              <div id="tps-total-count" class="text-sm font-extrabold">—</div>
               <div class="text-[10px] font-semibold">TPS</div>
             </div>
           </div>
@@ -500,7 +486,7 @@
           const raw = String(d.nomor || d.no || d.nama || row.record_key || '');
           return { code: /^TPS/i.test(raw) ? raw : 'TPS ' + raw, dusun: String(d.dusun || ''), lokasi: String(d.alamat || ''), target: Number(d.jumlah_pemilih || d.total_pemilih || 0) };
         });
-        publicDataReady = true; updateStats(); renderTpsRekap(); return true;
+        publicDataReady = true; populateSearchFilters(); updateStats(); renderTpsRekap(); return true;
       } catch (error) {
         publicDataReady = false;
         if (syncEl) syncEl.textContent = 'Data produksi belum dapat dimuat';
@@ -511,7 +497,10 @@
     }
     function updateStats() {
       const statEl = document.getElementById('stat-total-dpt'), syncEl = document.getElementById('stat-sync-time');
+      const areaEl = document.getElementById('stat-wilayah-tps');
       if (statEl) statEl.textContent = publicDptTotal === null ? 'Memuat…' : publicDptTotal.toLocaleString('id-ID') + ' Pemilih';
+      const dusunCount = new Set(TPS_REKAP_DATA.map(t => t.dusun).filter(Boolean)).size;
+      if (areaEl) areaEl.textContent = publicDataReady ? dusunCount + ' Dusun • ' + TPS_REKAP_DATA.length + ' TPS' : 'Memuat…';
       if (syncEl && publicDataReady) syncEl.textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WITA';
     }
 
@@ -584,7 +573,23 @@
       if (tab === 'lapor') renderComplaints();
     }
 
-    function populateTpsDropdown() {
+function populateSearchFilters() {
+      const dusunSel = document.getElementById('filter-dusun');
+      const tpsSel = document.getElementById('filter-tps');
+      if (dusunSel) {
+        const selected = dusunSel.value;
+        const dusuns = [...new Set(TPS_REKAP_DATA.map(t => t.dusun).filter(Boolean))].sort();
+        dusunSel.innerHTML = '<option value="">Semua Dusun</option>' + dusuns.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        dusunSel.value = dusuns.includes(selected) ? selected : '';
+      }
+      if (tpsSel) {
+        const selected = tpsSel.value;
+        tpsSel.innerHTML = '<option value="">Semua TPS</option>' + TPS_REKAP_DATA.map(t => `<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)}</option>`).join('');
+        tpsSel.value = TPS_REKAP_DATA.some(t => t.code === selected) ? selected : '';
+      }
+    }
+
+        function populateTpsDropdown() {
       const sel=document.getElementById('tps-filter-select'); if(!sel)return; const current=sel.value;
       sel.innerHTML='<option value="">Semua TPS</option>'+TPS_REKAP_DATA.map(t=>`<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)} — ${escapeHtml(t.dusun||'-')}</option>`).join(''); sel.value=current;
     }
