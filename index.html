@@ -66,7 +66,7 @@
             <div>
               <h2 class="text-xl font-extrabold leading-snug">Cek Daftar Pemilih Tetap (DPT) Online</h2>
               <p class="text-xs text-blue-100/90 mt-1 leading-relaxed">
-                Cari berdasarkan NIK (16 digit), awalan kelompok (mis. <code class="text-amber-200 font-semibold">520308</code> atau <code class="text-amber-200 font-semibold">520306</code>), atau nama pemilih.
+                Cari berdasarkan nama pemilih atau minimal 8 digit awal NIK. Hasil pencarian dibatasi untuk melindungi data pemilih.
               </p>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
@@ -89,14 +89,7 @@
         <div class="glass-card rounded-3xl p-4 shadow-md border border-slate-200/80 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900">Pencarian Pemilih / Kelompok</h3>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="fillGroupPrefix('520308')" class="text-[11px] font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-full transition leading-tight text-center">
-                Coba<br class="sm:hidden" /> 520308
-              </button>
-              <button type="button" onclick="fillSampleNik()" class="text-[11px] font-semibold text-[#1D4ED8] bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-full transition leading-tight text-center">
-                Contoh<br class="sm:hidden" /> NIK
-              </button>
-            </div>
+
           </div>
 
           <form onsubmit="handleSearchSubmit(event)" class="space-y-3">
@@ -138,7 +131,7 @@
           <div class="flex items-start justify-between gap-3">
             <div>
               <h2 class="text-base font-bold text-[#0B1F5B]">Rekap DPT &amp; Lokasi TPS</h2>
-              <p class="text-xs text-slate-500">Klik salah satu panel TPS untuk melihat daftar pemilih lengkap</p>
+              <p class="text-xs text-slate-500">Lihat informasi TPS yang dipublikasikan</p>
             </div>
             <div class="rounded-2xl bg-blue-50 text-[#1D4ED8] px-3 py-1.5 text-center leading-tight shrink-0">
               <div id="tps-total-count" class="text-sm font-extrabold">—</div>
@@ -160,14 +153,14 @@
           <button type="button" onclick="selectTpsPanel(null)" class="px-3.5 py-2 rounded-2xl bg-white text-[#0B1F5B] text-xs font-semibold shadow border border-slate-200">
             &larr; Kembali ke Info TPS
           </button>
-          <span id="tps-detail-badge" class="px-3 py-1.5 rounded-2xl bg-blue-50 text-[#1D4ED8] text-xs font-bold">TPS 01</span>
+          <span id="tps-detail-badge" class="px-3 py-1.5 rounded-2xl bg-blue-50 text-[#1D4ED8] text-xs font-bold">Informasi TPS</span>
         </div>
 
         <div id="tps-detail-panel" class="glass-card rounded-3xl p-4 shadow-md border border-slate-200/80 space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <div id="tps-detail-code" class="text-xs font-bold text-[#1D4ED8]">TPS 01</div>
-              <h2 id="tps-detail-dusun" class="text-lg font-extrabold text-slate-900">Pringgabaya Utara</h2>
+              <div id="tps-detail-code" class="text-xs font-bold text-[#1D4ED8]">Informasi TPS</div>
+              <h2 id="tps-detail-dusun" class="text-lg font-extrabold text-slate-900">Informasi wilayah</h2>
               <p id="tps-detail-lokasi" class="text-xs text-slate-500">Balai Dusun Pringgabaya Utara</p>
             </div>
             <div class="flex items-center gap-1.5">
