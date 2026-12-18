@@ -541,10 +541,7 @@
       } catch(error) { c.innerHTML = '<div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700 text-center">Layanan pencarian produksi gagal dihubungi. Periksa koneksi lalu coba lagi.</div>'; console.error(error); }
     }
 
-    function handleSearchSubmit(e) {
-      e.preventDefault();
-      runSearch();
-    }
+    function handleSearchSubmit(e) { e.preventDefault(); runSearch(); }
 
     function maskNik(nik) {
       const digits = String(nik || '').replace(/\D/g, '');
@@ -587,37 +584,7 @@
       if (tab === 'lapor') renderComplaints();
     }
 
-    function handleSearchSubmit(e) {
-      e.preventDefault();
-      const q = (document.getElementById('search-query').value || '').trim().toLowerCase();
-      const container = document.getElementById('search-results');
-      const matches = dptData.filter((d) => {
-        if (!q) return true;
-        return (
-          String(d.nama || '').toLowerCase().includes(q) ||
-          String(d.nik || '').includes(q) ||
-          String(d.tps || '').toLowerCase().includes(q) ||
-          String(d.dusun || '').toLowerCase().includes(q)
-        );
-      });
-      if (!matches.length) {
-        container.innerHTML = '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Data pemilih tidak ditemukan.</div>';
-        return;
-      }
-      container.innerHTML = matches.slice(0, 30).map((d) => `
-        <div class="rounded-2xl border border-slate-200 bg-white p-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-sm text-slate-900">${escapeHtml(d.nama)}</div>
-            <div class="text-xs text-slate-500 font-mono">NIK: ${escapeHtml(maskNik(d.nik))}</div>
-            <div class="text-xs text-slate-600">${escapeHtml(d.ttl || '-')} &bull; ${escapeHtml(d.rtrw || '-')}</div>
-          </div>
-          <div class="text-right">
-            <span class="inline-block px-2.5 py-1 rounded-xl bg-blue-50 text-[#1D4ED8] text-xs font-bold">${escapeHtml(d.tps)}</span>
-            <div class="text-[11px] text-slate-500 mt-1">${escapeHtml(d.dusun)}</div>
-          </div>
-        </div>
-      `).join('');
-    }
+    function handleSearchSubmit(e) { e.preventDefault(); runSearch(); }
 
     function populateTpsDropdown() {
       const sel=document.getElementById('tps-filter-select'); if(!sel)return; const current=sel.value;
