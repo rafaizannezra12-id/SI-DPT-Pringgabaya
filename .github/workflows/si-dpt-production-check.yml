@@ -1,0 +1,34 @@
+name: SI-DPT production smoke test
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, connect-production-supabase]
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+          if (!scripts.length) throw new Error('No inline script found');
+          scripts.forEach((source, i) => { new Function(source); console.log('Inline script', i + 1, 'syntax OK'); });
+          NODE
+      - name: Verify production public summary endpoint
+        run: |
+          node --input-type=module - <<'NODE'
+          const endpoint = 'https://ynvxmbxkxqsrwtnrdyhp.supabase.co/functions/v1/pilkades-public-data';
+          const response = await fetch(endpoint, { headers: { accept: 'application/json' } });
+          const body = await response.json();
+          if (!response.ok || body?.ok !== true) throw new Error('Production endpoint failed: HTTP ' + response.status + ' ' + JSON.stringify(body).slice(0, 300));
+          if (!body?.data || !body.data.dpt_aktif || !Array.isArray(body.data.daftar_tps)) throw new Error('Unexpected production summary response shape');
+          console.log('Production endpoint OK; DPT count:', body.data.dpt_aktif.total_record, '; TPS rows:', body.data.daftar_tps.length);
+          NODE
