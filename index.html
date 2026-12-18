@@ -557,7 +557,21 @@
           : 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[10px] font-semibold text-slate-500 transition';
       });
       if (tab === 'tps') renderTpsRekap();
-      if (tab === 'lapor') renderComplaints();
+      if (tab === 'lapor') {
+        renderComplaints();
+        const dusunSelect = document.getElementById('lap-dusun');
+        if (dusunSelect && !Array.isArray(tpsRosterCache)) {
+          dusunSelect.innerHTML = '<option value="">Mengambil dusun dari data DPT produksi…</option>';
+          loadTpsRoster()
+            .then((records) => populateComplaintDusunOptions(records))
+            .catch((error) => {
+              dusunSelect.innerHTML = '<option value="">Data dusun produksi gagal dimuat — coba buka ulang menu</option>';
+              console.error('Gagal memuat daftar dusun laporan:', error);
+            });
+        } else if (Array.isArray(tpsRosterCache)) {
+          populateComplaintDusunOptions(tpsRosterCache);
+        }
+      }
     }
 
 function populateSearchFilters() {
