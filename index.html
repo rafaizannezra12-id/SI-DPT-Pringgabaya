@@ -778,51 +778,86 @@
     }
 
     function escapePdfText(str) {
-      return String(str || '').replace(/[^\x20-\x7E]/g, ' ')
-        .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+      return String(str || '')
+        .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/[\\u2018\\u2019]/g, "'").replace(/[\\u201C\\u201D]/g, '"')
+        .replace(/[\\u2013\\u2014]/g, '-').replace(/[^\\x20-\\x7E]/g, ' ')
+        .replace(/\\\\/g, '\\\\\\\\').replace(/\\(/g, '\\\\(').replace(/\\)/g, '\\\\)');
+    }
+
+    function wrapPdfText(value, maxLength = 86) {
+      const words = escapePdfText(value).split(/\\s+/).filter(Boolean);
+      const output = [];
+      let line = '';
+      for (const word of words) {
+        if (!line) line = word;
+        else if ((line + ' ' + word).length <= maxLength) line += ' ' + word;
+        else { output.push(line); line = word; }
+      }
+      if (line) output.push(line);
+      return output.length ? output : ['-'];
     }
 
     async function downloadTpsPDF(tpsCode) {
       try {
-        const meta = TPS_REKAP_DATA.find(t => t.code === tpsCode) || { code: tpsCode, dusun: '-', lokasi: '-' };
-        const records = await loadTpsRoster();
-        const voters = records.filter(row => String(row.tps || '').toLowerCase() === String(tpsCode).toLowerCase());
-        if (!voters.length) { showToast('Tidak ada data pemilih untuk TPS ini.'); return; }
+        await loadTpsRoster();
+        const meta = getTpsDisplayMeta(tpsCode);
+        const voters = rosterForTps(tpsCode);
+        if (!voters.length) {
+          showToast('Data pemilih untuk ' + tpsCode + ' tidak ditemukan. Periksa nomor TPS pada data server.');
+          return;
+        }
+
         const lines = [
-          'SI-DPT PRINGGABAYA - ' + meta.code,
-          (meta.dusun || '-') + ' - ' + (meta.lokasi || '-'),
-          'Total Pemilih: ' + voters.length,
-          '',
-          'No. Nama | NIK (masked) | Dusun | Tgl Lahir | RT/RW | Status',
-          '--------------------------------------------------------------------------'
+          'DAFTAR PEMILIH TETAP - PILKADES PRINGGABAYA 2027',
+          'TPS: ' + (meta.code || tpsCode),
+          'Dusun: ' + (meta.dusun || 'Belum dicantumkan'),
+          'Lokasi: ' + (meta.lokasi || 'Belum dipublikasikan'),
+          'Jumlah pemilih: ' + voters.length.toLocaleString('id-ID'),
+          '======================================================================',
+          ''
         ];
-        voters.forEach((v, i) => lines.push([String(i + 1), v.nama || '-', v.nik_mask || '-', v.tempat_lahir || v.dusun || '-', v.tanggal_lahir || '-', 'RT ' + (v.rt || '-') + '/RW ' + (v.rw || '-'), v.status_pemilih || 'Perlu Verifikasi'].join(' | ')));
-        const escaped = lines.map(line => '(' + escapePdfText(line) + ') Tj');
-        const perPage = 48;
+        voters.forEach((v, i) => {
+          lines.push(...wrapPdfText((i + 1) + '. ' + (v.nama || '-')));
+          lines.push(...wrapPdfText('   NIK: ' + (v.nik_mask || '-')));
+          lines.push(...wrapPdfText('   Tempat/Tanggal lahir: ' + (v.tempat_lahir || '-') + ', ' + (v.tanggal_lahir || '-')));
+          lines.push(...wrapPdfText('   Alamat: RT ' + (v.rt || '-') + ' / RW ' + (v.rw || '-') + ' • ' + (v.dusun || '-')));
+          lines.push(...wrapPdfText('   Status: ' + (v.status_pemilih || 'Perlu Verifikasi')));
+          lines.push('');
+        });
+
+        const perPage = 54;
         const pageStreams = [];
-        for (let p = 0; p < escaped.length; p += perPage) {
-          const chunk = escaped.slice(p, p + perPage);
-          pageStreams.push('BT /F1 9 Tf 42 800 Td 13 TL ' + chunk.join(' T* ') + ' ET');
+        for (let p = 0; p < lines.length; p += perPage) {
+          const chunk = lines.slice(p, p + perPage);
+          const textOps = chunk.map((line, i) =>
+            (i === 0 ? '42 800 Td ' : 'T* ') + '(' + escapePdfText(line) + ') Tj'
+          ).join(' ');
+          pageStreams.push('BT /F1 9 Tf 13 TL ' + textOps + ' ET');
         }
         const objects = [];
         const add = body => { objects.push(body); return objects.length; };
         const catalog = add(''), pages = add(''), font = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>');
         const pageIds = pageStreams.map(stream => {
-          const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
-          return add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${content} 0 R >>`);
+          const streamLength = new TextEncoder().encode(stream).length;
+          const streamId = add('<< /Length ' + streamLength + ' >>\\nstream\\n' + stream + '\\nendstream');
+          return add('<< /Type /Page /Parent ' + pages + ' 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ' + font + ' 0 R >> >> /Contents ' + streamId + ' 0 R >>');
         });
-        objects[catalog - 1] = `<< /Type /Catalog /Pages ${pages} 0 R >>`;
-        objects[pages - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
-        let pdf = '%PDF-1.4\n'; const offsets = [0];
-        objects.forEach((body, i) => { offsets.push(pdf.length); pdf += (i + 1) + ' 0 obj\n' + body + '\nendobj\n'; });
+        objects[catalog - 1] = '<< /Type /Catalog /Pages ' + pages + ' 0 R >>';
+        objects[pages - 1] = '<< /Type /Pages /Kids [' + pageIds.map(id => id + ' 0 R').join(' ') + '] /Count ' + pageIds.length + ' >>';
+        let pdf = '%PDF-1.4\\n'; const offsets = [0];
+        objects.forEach((body, i) => { offsets.push(pdf.length); pdf += (i + 1) + ' 0 obj\\n' + body + '\\nendobj\\n'; });
         const xref = pdf.length;
-        pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
-        for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
-        pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root ' + catalog + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+        pdf += 'xref\\n0 ' + (objects.length + 1) + '\\n0000000000 65535 f \\n';
+        for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \\n';
+        pdf += 'trailer\\n<< /Size ' + (objects.length + 1) + ' /Root ' + catalog + ' 0 R >>\\nstartxref\\n' + xref + '\\n%%EOF';
         const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
-        const a = document.createElement('a'); a.href = url; a.download = 'DPT_' + tpsCode.replace(/\s+/g, '_') + '.pdf';
-        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        showToast('PDF ' + tpsCode + ' berhasil dibuat.');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'DPT_' + String(meta.code || tpsCode).replace(/\\s+/g, '_') + '.pdf';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('PDF ' + tpsCode + ' berhasil dibuat (' + voters.length.toLocaleString('id-ID') + ' pemilih).');
       } catch (error) {
         console.error('SI-DPT PDF:', error);
         showToast('PDF gagal dibuat karena data TPS tidak dapat dimuat.');
