@@ -131,7 +131,7 @@
           <div class="flex items-start justify-between gap-3">
             <div>
               <h2 class="text-base font-bold text-[#0B1F5B]">Rekap DPT &amp; Lokasi TPS</h2>
-              <p class="text-xs text-slate-500">Lihat informasi TPS yang dipublikasikan</p>
+              <p class="text-xs text-slate-500">Klik salah satu panel TPS untuk melihat daftar pemilih lengkap</p>
             </div>
             <div class="rounded-2xl bg-blue-50 text-[#1D4ED8] px-3 py-1.5 text-center leading-tight shrink-0">
               <div id="tps-total-count" class="text-sm font-extrabold">—</div>
@@ -582,28 +582,151 @@ function populateSearchFilters() {
       }
     }
 
-        function populateTpsDropdown() {
-      const sel=document.getElementById('tps-filter-select'); if(!sel)return; const current=sel.value;
-      sel.innerHTML='<option value="">Semua TPS</option>'+TPS_REKAP_DATA.map(t=>`<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)} — ${escapeHtml(t.dusun||'-')}</option>`).join(''); sel.value=current;
+        let tpsRosterCache = null;
+    let tpsRosterLoading = null;
+    const TPS_ROSTER_PAGE_SIZE = 500;
+
+    function populateTpsDropdown() {
+      const sel = document.getElementById('tps-filter-select');
+      if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = '<option value="">Semua TPS</option>' + TPS_REKAP_DATA.map(t =>
+        `<option value="${escapeHtml(t.code)}">${escapeHtml(t.code)} — ${escapeHtml(t.dusun || '-')}</option>`
+      ).join('');
+      sel.value = current;
+    }
+
+    async function loadTpsRoster() {
+      if (Array.isArray(tpsRosterCache)) return tpsRosterCache;
+      if (tpsRosterLoading) return tpsRosterLoading;
+      tpsRosterLoading = (async () => {
+        const first = await publicApi({ action: 'attendance_public_list', limit: TPS_ROSTER_PAGE_SIZE, offset: 0 });
+        const total = Number(first.total || 0);
+        const records = Array.isArray(first.records) ? [...first.records] : [];
+        const offsets = [];
+        for (let offset = TPS_ROSTER_PAGE_SIZE; offset < total; offset += TPS_ROSTER_PAGE_SIZE) offsets.push(offset);
+        for (let i = 0; i < offsets.length; i += 4) {
+          const batch = await Promise.all(offsets.slice(i, i + 4).map(offset =>
+            publicApi({ action: 'attendance_public_list', limit: TPS_ROSTER_PAGE_SIZE, offset })
+          ));
+          for (const page of batch) if (Array.isArray(page.records)) records.push(...page.records);
+        }
+        tpsRosterCache = records;
+        return records;
+      })().catch(error => {
+        tpsRosterLoading = null;
+        throw error;
+      });
+      return tpsRosterLoading;
+    }
+
+    function rosterForTps(code) {
+      return (tpsRosterCache || []).filter(row => String(row.tps || '').toLowerCase() === String(code || '').toLowerCase());
     }
 
     function renderTpsRekap() {
-      populateTpsDropdown(); const code=document.getElementById('tps-filter-select')?.value||'', list=document.getElementById('tps-rekap-list'), total=document.getElementById('tps-total-count'); if(!list)return;
-      if(!publicDataReady){list.innerHTML='<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Mengambil informasi TPS dari server produksi…</div>';return;}
-      const items=code?TPS_REKAP_DATA.filter(t=>t.code===code):TPS_REKAP_DATA; if(total)total.textContent=String(TPS_REKAP_DATA.length);
-      if(!items.length){list.innerHTML='<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Belum ada informasi TPS yang dipublikasikan.</div>';return;}
-      list.innerHTML=items.map(t=>`<div class="rounded-3xl border border-slate-200 bg-white p-4 space-y-2"><div class="text-xs font-bold text-[#1D4ED8]">${escapeHtml(t.code)}</div><div class="font-bold text-sm text-slate-900">${escapeHtml(t.dusun||'Wilayah belum dicantumkan')}</div><div class="text-xs text-slate-500">${escapeHtml(t.lokasi||'Lokasi belum dipublikasikan')}</div>${t.target>0?`<div class="text-xs text-slate-600">Jumlah pemilih: ${t.target.toLocaleString('id-ID')}</div>`:''}</div>`).join('');
+      populateTpsDropdown();
+      const code = document.getElementById('tps-filter-select')?.value || '';
+      const list = document.getElementById('tps-rekap-list');
+      const total = document.getElementById('tps-total-count');
+      if (!list) return;
+      if (!publicDataReady) {
+        list.innerHTML = '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Mengambil informasi TPS dari server produksi…</div>';
+        return;
+      }
+      const items = code ? TPS_REKAP_DATA.filter(t => t.code === code) : TPS_REKAP_DATA;
+      if (total) total.textContent = String(TPS_REKAP_DATA.length);
+      if (!items.length) {
+        list.innerHTML = '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Belum ada informasi TPS yang dipublikasikan.</div>';
+        return;
+      }
+      list.innerHTML = items.map(t => {
+        const count = Array.isArray(tpsRosterCache) ? rosterForTps(t.code).length : null;
+        return `
+          <article class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 shadow-sm">
+            <button type="button" onclick="selectTpsPanel('${escapeHtml(t.code)}')" class="w-full text-left rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <div class="text-xs font-bold text-[#1D4ED8]">${escapeHtml(t.code)}</div>
+              <div class="font-bold text-sm text-slate-900 mt-1">${escapeHtml(t.dusun || 'Wilayah belum dicantumkan')}</div>
+              <div class="text-xs text-slate-500 mt-1">${escapeHtml(t.lokasi || 'Lokasi belum dipublikasikan')}</div>
+              <div class="text-xs font-semibold text-slate-700 mt-2">${count === null ? 'Memuat jumlah data…' : count.toLocaleString('id-ID') + ' Data'}</div>
+              <div class="text-[11px] text-blue-700 font-semibold mt-2">Klik untuk melihat daftar pemilih lengkap</div>
+            </button>
+            <div class="border-t border-slate-100 pt-2 flex items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500">Unduh DPT ${escapeHtml(t.code)}</span>
+              <button type="button" onclick="downloadTpsPDF('${escapeHtml(t.code)}')" class="text-[#1D4ED8] font-bold hover:underline">Download PDF</button>
+            </div>
+          </article>`;
+      }).join('');
+      if (!Array.isArray(tpsRosterCache)) {
+        list.insertAdjacentHTML('beforeend', '<p id="tps-count-loading" class="text-[11px] text-slate-500 text-center">Menghitung jumlah pemilih dari server produksi…</p>');
+        loadTpsRoster().then(() => {
+          document.getElementById('tps-count-loading')?.remove();
+          renderTpsRekap();
+        }).catch(() => {
+          const status = document.getElementById('tps-count-loading');
+          if (status) status.textContent = 'Jumlah data TPS gagal dimuat. Coba buka kembali Info TPS.';
+        });
+      }
     }
 
-    function selectTpsPanel() { showToast('Daftar nama pemilih per TPS tidak dibuka secara massal melalui situs publik.'); }
+    async function selectTpsPanel(tpsCode) {
+      if (!tpsCode) {
+        selectedTpsCode = null;
+        switchTab('tps');
+        return;
+      }
+      selectedTpsCode = tpsCode;
+      tpsCurrentPage = 1;
+      const meta = TPS_REKAP_DATA.find(t => t.code === tpsCode) || { code: tpsCode, dusun: '-', lokasi: '-' };
+      document.getElementById('tps-detail-badge').textContent = tpsCode;
+      document.getElementById('tps-detail-code').textContent = tpsCode;
+      document.getElementById('tps-detail-dusun').textContent = meta.dusun || '-';
+      document.getElementById('tps-detail-lokasi').textContent = meta.lokasi || '-';
+      document.getElementById('tps-voter-search').value = '';
+      switchTab('tps-detail');
+      const list = document.getElementById('tps-voter-list');
+      if (list) list.innerHTML = '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Memuat daftar pemilih dari server produksi…</div>';
+      try {
+        await loadTpsRoster();
+        filterTpsVotersList(true);
+        renderTpsRekap();
+      } catch (error) {
+        if (list) list.innerHTML = '<div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">Daftar pemilih gagal dimuat dari server. Silakan coba kembali.</div>';
+        console.error('SI-DPT TPS roster:', error);
+      }
+    }
 
     function downloadActiveTpsPDF() {
       if (selectedTpsCode) downloadTpsPDF(selectedTpsCode);
     }
 
-    function filterTpsVotersList() {
-      const l=document.getElementById('tps-voter-list'); if(l)l.innerHTML='<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-600 text-center">Daftar pemilih lengkap per TPS tidak tersedia pada portal publik. Gunakan menu Cek DPT untuk pencarian terbatas.</div>';
-      const c=document.getElementById('tps-voter-count');if(c)c.textContent='Akses daftar massal dinonaktifkan';const p=document.getElementById('tps-voter-pagination');if(p)p.innerHTML='';
+    function filterTpsVotersList(resetPage = true) {
+      const list = document.getElementById('tps-voter-list');
+      const count = document.getElementById('tps-voter-count');
+      const pager = document.getElementById('tps-voter-pagination');
+      if (!list || !selectedTpsCode) return;
+      if (!Array.isArray(tpsRosterCache)) {
+        list.innerHTML = '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Memuat daftar pemilih…</div>';
+        return;
+      }
+      if (resetPage) tpsCurrentPage = 1;
+      const q = (document.getElementById('tps-voter-search')?.value || '').trim().toLocaleLowerCase('id-ID');
+      const all = rosterForTps(selectedTpsCode);
+      const filtered = all.filter(row => !q || String(row.nama || '').toLocaleLowerCase('id-ID').includes(q) || String(row.dusun || '').toLocaleLowerCase('id-ID').includes(q));
+      const totalPages = Math.max(1, Math.ceil(filtered.length / TPS_PAGE_SIZE));
+      tpsCurrentPage = Math.min(tpsCurrentPage, totalPages);
+      const start = (tpsCurrentPage - 1) * TPS_PAGE_SIZE;
+      const pageRows = filtered.slice(start, start + TPS_PAGE_SIZE);
+      if (count) count.textContent = q ? `Menampilkan ${filtered.length.toLocaleString('id-ID')} dari ${all.length.toLocaleString('id-ID')} pemilih` : `${all.length.toLocaleString('id-ID')} Data`;
+      list.innerHTML = pageRows.length ? pageRows.map((row, index) => `
+        <div class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 flex items-center gap-3">
+          <span class="text-xs text-slate-400 font-semibold w-7">${(start + index + 1).toLocaleString('id-ID')}.</span>
+          <div class="min-w-0"><div class="text-sm font-semibold text-slate-800">${escapeHtml(row.nama || '-')}</div><div class="text-[11px] text-slate-500">${escapeHtml(row.dusun || '-')}</div></div>
+        </div>`).join('') : '<div class="rounded-xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Tidak ada data pemilih yang cocok.</div>';
+      if (pager) pager.innerHTML = `
+        <button type="button" ${tpsCurrentPage <= 1 ? 'disabled' : ''} onclick="changeTpsPage(-1)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold disabled:opacity-40">Sebelumnya</button>
+        <span class="text-xs font-semibold text-slate-600">Halaman ${tpsCurrentPage} / ${totalPages}</span>
+        <button type="button" ${tpsCurrentPage >= totalPages ? 'disabled' : ''} onclick="changeTpsPage(1)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold disabled:opacity-40">Berikutnya</button>`;
     }
 
     function changeTpsPage(delta) {
@@ -611,94 +734,55 @@ function populateSearchFilters() {
       filterTpsVotersList(false);
     }
 
-    // Generator PDF mandiri (A4) dengan isolasi state warna q...Q
     function escapePdfText(str) {
-      return String(str || '')
-        .replace(/[^\x20-\x7E]/g, ' ')
-        .replace(/\\/g, '\\\\')
-        .replace(/\(/g, '\\(')
-        .replace(/\)/g, '\\)');
+      return String(str || '').replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
     }
 
-    function downloadTpsPDF(tpsCode) {
+    async function downloadTpsPDF(tpsCode) {
       try {
-        const meta = TPS_REKAP_DATA.find((t) => t.code === tpsCode) || { code: tpsCode, dusun: '-', lokasi: '-' };
-        const voters = dptData.filter((d) => d.tps === tpsCode);
-        const perPage = 32;
-        const pages = [];
-        const totalPages = Math.max(1, Math.ceil(voters.length / perPage));
-
-        for (let p = 0; p < totalPages; p++) {
-          const chunk = voters.slice(p * perPage, (p + 1) * perPage);
-          const cmds = [];
-          // Header navy
-          cmds.push('q 0.043 0.122 0.357 rg 0 772 595 70 re f Q');
-          cmds.push('q BT /F2 14 Tf 1 1 1 rg 36 812 Td (' + escapePdfText('SI-DPT PRINGGABAYA - ' + meta.code) + ') Tj ET');
-          cmds.push('q BT /F1 10 Tf 0.82 0.89 1 rg 36 792 Td (' + escapePdfText(meta.dusun + ' - ' + meta.lokasi) + ') Tj ET');
-          cmds.push('q BT /F1 9 Tf 0.15 0.2 0.3 rg 36 752 Td (' + escapePdfText('Total Pemilih: ' + voters.length + ' | Hal ' + (p + 1) + '/' + totalPages) + ') Tj ET');
-
-          // Table header
-          cmds.push('q 0.91 0.94 0.99 rg 36 726 523 18 re f Q');
-          cmds.push('q BT /F2 8.5 Tf 0.04 0.12 0.35 rg 42 732 Td (No) Tj 72 732 Td (Nama) Tj 215 732 Td (NIK) Tj 318 732 Td (Tempat, Tgl Lahir) Tj 468 732 Td (RT/RW) Tj ET');
-
-          let y = 708;
-          chunk.forEach((v, idx) => {
-            const no = p * perPage + idx + 1;
-            cmds.push('q BT /F1 8 Tf 0.1 0.12 0.16 rg 42 ' + y + ' Td (' + escapePdfText(String(no)) + ') Tj ' +
-              '72 ' + y + ' Td (' + escapePdfText(String(v.nama || '').slice(0, 26)) + ') Tj ' +
-              '215 ' + y + ' Td (' + escapePdfText(maskNik(v.nik)) + ') Tj ' +
-              '318 ' + y + ' Td (' + escapePdfText(String(v.ttl || '-').slice(0, 26)) + ') Tj ' +
-              '468 ' + y + ' Td (' + escapePdfText(String(v.rtrw || '-').slice(0, 16)) + ') Tj ET');
-            y -= 20;
-          });
-
-          pages.push(cmds.join('\n'));
+        const meta = TPS_REKAP_DATA.find(t => t.code === tpsCode) || { code: tpsCode, dusun: '-', lokasi: '-' };
+        const records = await loadTpsRoster();
+        const voters = records.filter(row => String(row.tps || '').toLowerCase() === String(tpsCode).toLowerCase());
+        if (!voters.length) { showToast('Tidak ada data pemilih untuk TPS ini.'); return; }
+        const lines = [
+          'SI-DPT PRINGGABAYA - ' + meta.code,
+          (meta.dusun || '-') + ' - ' + (meta.lokasi || '-'),
+          'Total Pemilih: ' + voters.length,
+          '',
+          'No.   Nama Pemilih                         Dusun',
+          '------------------------------------------------------------'
+        ];
+        voters.forEach((v, i) => lines.push(String(i + 1).padEnd(5) + String(v.nama || '-').slice(0, 34).padEnd(35) + String(v.dusun || '-')));
+        const escaped = lines.map(line => '(' + escapePdfText(line) + ') Tj');
+        const perPage = 48;
+        const pageStreams = [];
+        for (let p = 0; p < escaped.length; p += perPage) {
+          const chunk = escaped.slice(p, p + perPage);
+          pageStreams.push('BT /F1 9 Tf 42 800 Td 13 TL ' + chunk.join(' T* ') + ' ET');
         }
-
         const objects = [];
-        const addObj = (body) => {
-          objects.push(body);
-          return objects.length;
-        };
-
-        const catalogId = addObj('');
-        const pagesId = addObj('');
-        const font1Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
-        const font2Id = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
-
-        const pageIds = pages.map((stream) => {
-          const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
-          return addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${font1Id} 0 R /F2 ${font2Id} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        const add = body => { objects.push(body); return objects.length; };
+        const catalog = add(''), pages = add(''), font = add('<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>');
+        const pageIds = pageStreams.map(stream => {
+          const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+          return add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${content} 0 R >>`);
         });
-
-        objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
-        objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
-
-        let pdf = '%PDF-1.4\n';
-        const offsets = [0];
-        objects.forEach((body, idx) => {
-          offsets.push(pdf.length);
-          pdf += `${idx + 1} 0 obj\n${body}\nendobj\n`;
-        });
-        const xrefPos = pdf.length;
-        pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-        for (let i = 1; i <= objects.length; i++) {
-          pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-        }
-        pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
-
-        const blob = new Blob([pdf], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `DPT_${tpsCode.replace(/\s+/g, '_')}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast(`PDF ${tpsCode} diunduh.`);
-      } catch (err) {
-        showToast('Gagal membuat PDF.');
+        objects[catalog - 1] = `<< /Type /Catalog /Pages ${pages} 0 R >>`;
+        objects[pages - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
+        let pdf = '%PDF-1.4\n'; const offsets = [0];
+        objects.forEach((body, i) => { offsets.push(pdf.length); pdf += (i + 1) + ' 0 obj\n' + body + '\nendobj\n'; });
+        const xref = pdf.length;
+        pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+        for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root ' + catalog + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+        const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+        const a = document.createElement('a'); a.href = url; a.download = 'DPT_' + tpsCode.replace(/\s+/g, '_') + '.pdf';
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast('PDF ' + tpsCode + ' berhasil dibuat.');
+      } catch (error) {
+        console.error('SI-DPT PDF:', error);
+        showToast('PDF gagal dibuat karena data TPS tidak dapat dimuat.');
       }
     }
 
