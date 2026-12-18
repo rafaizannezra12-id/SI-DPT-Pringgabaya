@@ -100,19 +100,6 @@
               <input id="search-query" type="text" placeholder="Masukkan nama pemilih atau minimal 8 digit awal NIK" class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:bg-white focus:border-[#1D4ED8]" />
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="filter-dusun" class="block text-[11px] font-medium text-slate-600 mb-1">Dusun / Lingkungan</label>
-                <select id="filter-dusun" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#1D4ED8]">
-                  <option value="">Semua Dusun</option></select>
-              </div>
-              <div>
-                <label for="filter-tps" class="block text-[11px] font-medium text-slate-600 mb-1">Nomor TPS</label>
-                <select id="filter-tps" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#1D4ED8]">
-                  <option value="">Semua TPS</option></select>
-              </div>
-            </div>
-
             <button type="submit" class="w-full rounded-2xl bg-[#1D4ED8] hover:bg-[#0B1F5B] text-white text-sm font-semibold py-3.5 px-4 transition flex items-center justify-center gap-2 shadow-md shadow-blue-900/15">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -473,7 +460,7 @@
           const raw = String(d.nomor || d.no || d.nama || row.record_key || '');
           return { code: /^TPS/i.test(raw) ? raw : 'TPS ' + raw, dusun: String(d.dusun || ''), lokasi: String(d.alamat || ''), target: Number(d.jumlah_pemilih || d.total_pemilih || 0) };
         });
-        publicDataReady = true; populateSearchFilters(); updateStats(); renderTpsRekap(); return true;
+        publicDataReady = true; updateStats(); renderTpsRekap(); return true;
       } catch (error) {
         publicDataReady = false;
         if (syncEl) syncEl.textContent = 'Data produksi belum dapat dimuat';
@@ -502,7 +489,7 @@
 
     async function runSearch() {
       const rawQ = (document.getElementById('search-query')?.value || '').trim(), c = document.getElementById('search-results');
-      const dusun = document.getElementById('filter-dusun')?.value || '', tps = document.getElementById('filter-tps')?.value || '';
+
       hasSubmittedSearch = true; if (!c) return;
       if (!rawQ) { c.innerHTML = '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-600 text-center">Masukkan nama atau minimal 8 digit NIK. Filter tanpa kata pencarian tidak membuka daftar pemilih.</div>'; return; }
       const digits = rawQ.replace(/\D/g, ''), isDigits = digits.length === rawQ.replace(/\s/g, '').length;
@@ -510,10 +497,9 @@
       c.innerHTML = '<div class="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-xs text-blue-800 text-center">Sedang mencari pada database produksi…</div>';
       try {
         const payload = await publicApi({action:'search_dpt',q:rawQ}), records = Array.isArray(payload.records) ? payload.records : [];
-        const matches = records.filter(d => (!dusun || String(d.dusun||'')===dusun) && (!tps || String(d.tps||'')===tps || String(d.tps||'').replace(/^TPS\s*/i,'')===tps.replace(/^TPS\s*/i,'')));
-        dptData = matches;
-        if (!matches.length) { c.innerHTML = '<div class="glass-card rounded-3xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Data pemilih tidak ditemukan atau tidak cocok dengan filter.</div>'; return; }
-        c.innerHTML = matches.map(d => `<div class="rounded-2xl border border-slate-200 bg-white p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-xs"><div><div class="font-bold text-sm text-slate-900">${escapeHtml(d.nama)}</div><div class="text-xs text-slate-500 font-mono">NIK: ${escapeHtml(d.nik_mask||'-')}</div><div class="text-xs text-slate-600">${escapeHtml([d.rt?'RT '+d.rt:'',d.rw?'RW '+d.rw:''].filter(Boolean).join(' / ')||'-')}</div></div><div class="text-right"><span class="inline-block px-2.5 py-1 rounded-xl bg-blue-50 text-[#1D4ED8] text-xs font-bold">${escapeHtml(d.tps||'-')}</span><div class="text-[11px] text-slate-500 mt-1">${escapeHtml(d.dusun||'-')}</div></div></div>`).join('') + (Number(payload.total_match||0)>records.length?'<div class="text-center text-[11px] text-slate-500">Hasil dibatasi maksimal 15 data. Perjelas nama atau NIK untuk hasil lebih tepat.</div>':'');
+        dptData = records;
+        if (!records.length) { c.innerHTML = '<div class="glass-card rounded-3xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Data pemilih tidak ditemukan.</div>'; return; }
+        c.innerHTML = records.map(d => `<div class="rounded-2xl border border-slate-200 bg-white p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-xs"><div><div class="font-bold text-sm text-slate-900">${escapeHtml(d.nama)}</div><div class="text-xs text-slate-500 font-mono">NIK: ${escapeHtml(d.nik_mask||'-')}</div><div class="text-xs text-slate-600">${escapeHtml([d.rt?'RT '+d.rt:'',d.rw?'RW '+d.rw:''].filter(Boolean).join(' / ')||'-')}</div></div><div class="text-right"><span class="inline-block px-2.5 py-1 rounded-xl bg-blue-50 text-[#1D4ED8] text-xs font-bold">${escapeHtml(d.tps||'-')}</span><div class="text-[11px] text-slate-500 mt-1">${escapeHtml(d.dusun||'-')}</div></div></div>`).join('') + (Number(payload.total_match||0)>records.length?'<div class="text-center text-[11px] text-slate-500">Hasil dibatasi maksimal 15 data. Perjelas nama atau NIK untuk hasil lebih tepat.</div>':'');
       } catch(error) { c.innerHTML = '<div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700 text-center">Layanan pencarian produksi gagal dihubungi. Periksa koneksi lalu coba lagi.</div>'; console.error(error); }
     }
 
@@ -574,25 +560,6 @@
       }
     }
 
-function populateSearchFilters(records = tpsRosterCache || []) {
-      const dusunSel = document.getElementById('filter-dusun');
-      const tpsSel = document.getElementById('filter-tps');
-      const dusuns = [...new Set(records.map(row => String(row.dusun || '').trim()).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b, 'id'));
-      const tpsList = [...new Set(records.map(row => String(row.tps || '').trim()).filter(Boolean))]
-        .sort((a, b) => (Number(a.match(/\\d+/)?.[0] || 0) - Number(b.match(/\\d+/)?.[0] || 0)));
-      if (dusunSel) {
-        const selected = dusunSel.value;
-        dusunSel.innerHTML = '<option value="">Semua Dusun</option>' + dusuns.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-        dusunSel.value = dusuns.includes(selected) ? selected : '';
-      }
-      if (tpsSel) {
-        const selected = tpsSel.value;
-        tpsSel.innerHTML = '<option value="">Semua TPS</option>' + tpsList.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-        tpsSel.value = tpsList.includes(selected) ? selected : '';
-      }
-    }
-
         let tpsRosterCache = null;
     let tpsRosterLoading = null;
     const TPS_ROSTER_PAGE_SIZE = 500;
@@ -636,7 +603,7 @@ function populateSearchFilters(records = tpsRosterCache || []) {
         }
         tpsRosterCache = records;
         populateComplaintDusunOptions(records);
-        populateSearchFilters(records);
+
         return records;
       })().catch(error => {
         tpsRosterLoading = null;
@@ -1166,12 +1133,7 @@ function populateSearchFilters(records = tpsRosterCache || []) {
       renderTpsRekap();
       renderComplaints();
       loadPublicSummary();
-      const dusunFilter = document.getElementById('filter-dusun');
-      if (dusunFilter) dusunFilter.innerHTML = '<option value="">Memuat dusun dari DPT produksi…</option>';
-      loadTpsRoster().then(records => populateSearchFilters(records)).catch(error => {
-        if (dusunFilter) dusunFilter.innerHTML = '<option value="">Gagal memuat dusun produksi</option>';
-        console.error('Gagal memuat filter Cek DPT:', error);
-      });
+
     });
   </script>
 </body>
