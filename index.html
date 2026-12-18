@@ -620,8 +620,26 @@ function populateSearchFilters() {
       return tpsRosterLoading;
     }
 
+    function normalizeTpsCode(value) {
+      const match = String(value || '').match(/(\\d+)/);
+      return match ? String(Number(match[1])) : String(value || '').trim().toLowerCase();
+    }
+
     function rosterForTps(code) {
-      return (tpsRosterCache || []).filter(row => String(row.tps || '').toLowerCase() === String(code || '').toLowerCase());
+      const wanted = normalizeTpsCode(code);
+      return (tpsRosterCache || []).filter(row => normalizeTpsCode(row.tps) === wanted);
+    }
+
+    function getTpsDisplayMeta(tpsCode) {
+      const base = TPS_REKAP_DATA.find(t => normalizeTpsCode(t.code) === normalizeTpsCode(tpsCode)) || { code: tpsCode };
+      const voters = rosterForTps(tpsCode);
+      const dusuns = [...new Set(voters.map(v => String(v.dusun || '').trim()).filter(Boolean))];
+      return {
+        ...base,
+        dusun: base.dusun || (dusuns.length === 1 ? dusuns[0] : dusuns.length ? dusuns.slice(0, 2).join(', ') + (dusuns.length > 2 ? ', dan lainnya' : '') : 'Wilayah belum dicantumkan'),
+        lokasi: base.lokasi || 'Lokasi TPS belum dipublikasikan',
+        count: voters.length
+      };
     }
 
     function renderTpsRekap() {
@@ -641,13 +659,14 @@ function populateSearchFilters() {
         return;
       }
       list.innerHTML = items.map(t => {
-        const count = Array.isArray(tpsRosterCache) ? rosterForTps(t.code).length : null;
+        const meta = Array.isArray(tpsRosterCache) ? getTpsDisplayMeta(t.code) : t;
+        const count = Array.isArray(tpsRosterCache) ? meta.count : null;
         return `
           <article class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 shadow-sm">
             <button type="button" onclick="selectTpsPanel('${escapeHtml(t.code)}')" class="w-full text-left rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
               <div class="text-xs font-bold text-[#1D4ED8]">${escapeHtml(t.code)}</div>
-              <div class="font-bold text-sm text-slate-900 mt-1">${escapeHtml(t.dusun || 'Wilayah belum dicantumkan')}</div>
-              <div class="text-xs text-slate-500 mt-1">${escapeHtml(t.lokasi || 'Lokasi belum dipublikasikan')}</div>
+              <div class="font-bold text-sm text-slate-900 mt-1">${escapeHtml(meta.dusun || 'Wilayah belum dicantumkan')}</div>
+              <div class="text-xs text-slate-500 mt-1">${escapeHtml(meta.lokasi || 'Lokasi TPS belum dipublikasikan')}</div>
               <div class="text-xs font-semibold text-slate-700 mt-2">${count === null ? 'Memuat jumlah data…' : count.toLocaleString('id-ID') + ' Data'}</div>
               <div class="text-[11px] text-blue-700 font-semibold mt-2">Klik untuk melihat daftar pemilih lengkap</div>
             </button>
@@ -677,11 +696,13 @@ function populateSearchFilters() {
       }
       selectedTpsCode = tpsCode;
       tpsCurrentPage = 1;
-      const meta = TPS_REKAP_DATA.find(t => t.code === tpsCode) || { code: tpsCode, dusun: '-', lokasi: '-' };
+      const initialMeta = getTpsDisplayMeta(tpsCode);
       document.getElementById('tps-detail-badge').textContent = tpsCode;
       document.getElementById('tps-detail-code').textContent = tpsCode;
-      document.getElementById('tps-detail-dusun').textContent = meta.dusun || '-';
-      document.getElementById('tps-detail-lokasi').textContent = meta.lokasi || '-';
+      document.getElementById('tps-detail-dusun').textContent = initialMeta.dusun || 'Memuat wilayah…';
+      document.getElementById('tps-detail-lokasi').textContent = initialMeta.lokasi || 'Lokasi TPS belum dipublikasikan';
+      const totalBadge = document.getElementById('tps-detail-total-badge');
+      if (totalBadge) totalBadge.textContent = Array.isArray(tpsRosterCache) ? initialMeta.count.toLocaleString('id-ID') + ' Data' : 'Memuat…';
       document.getElementById('tps-voter-search').value = '';
       document.getElementById('tps-voter-status').value = '';
       switchTab('tps-detail');
@@ -689,6 +710,11 @@ function populateSearchFilters() {
       if (list) list.innerHTML = '<div class="rounded-2xl border border-slate-200 p-4 text-xs text-slate-500 text-center">Memuat daftar pemilih dari server produksi…</div>';
       try {
         await loadTpsRoster();
+        const loadedMeta = getTpsDisplayMeta(tpsCode);
+        document.getElementById('tps-detail-dusun').textContent = loadedMeta.dusun;
+        document.getElementById('tps-detail-lokasi').textContent = loadedMeta.lokasi;
+        const loadedBadge = document.getElementById('tps-detail-total-badge');
+        if (loadedBadge) loadedBadge.textContent = loadedMeta.count.toLocaleString('id-ID') + ' Data';
         filterTpsVotersList(true);
         renderTpsRekap();
       } catch (error) {
